@@ -1,4 +1,3 @@
-<%= render FlatPack::SectionTitle::Component.new(title: t("recording_studio.stripe.admin.products.this_plan"), class: "my-0") %>
 <div class="flex flex-col gap-4">
   <%= render FlatPack::TextInput::Component.new(
     name: "name",
@@ -22,10 +21,6 @@
     value: @product&.description,
     placeholder: t("recording_studio.stripe.admin.products.description_placeholder")
   ) %>
-</div>
-
-<%= render FlatPack::SectionTitle::Component.new(title: t("recording_studio.stripe.admin.products.what_they_get"), class: "my-0") %>
-<div class="flex flex-col gap-4">
   <%= render "recording_studio_stripe/admin/products/paywalls" %>
   <%= render "recording_studio_stripe/admin/products/limits" %>
   <% RecordingStudioStripe::Meter.order(:name).each do |meter| %>

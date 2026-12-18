@@ -312,6 +312,8 @@ class ComplimentaryPlansTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "New complimentary plan"
     assert_includes response.body, "Lives in this app. Stripe never sees it."
+    refute_includes response.body, "This plan"
+    refute_includes response.body, "What they get"
 
     assert_difference -> { RecordingStudioStripe::Product.where(complimentary: true).count }, 1 do
       post "#{mount}/admin/complimentary_plans", params: {
@@ -332,6 +334,8 @@ class ComplimentaryPlansTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Friends"
+    refute_includes response.body, "This plan"
+    refute_includes response.body, "What they get"
 
     patch "#{mount}/admin/complimentary_plans/#{product.id}", params: {
       name: "Friends edited",
