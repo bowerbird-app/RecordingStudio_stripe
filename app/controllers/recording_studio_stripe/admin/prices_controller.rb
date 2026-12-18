@@ -3,6 +3,8 @@
 module RecordingStudioStripe
   module Admin
     class PricesController < BaseController
+      before_action :local_prices_only!, only: %i[new create]
+
       def new
         @product = Product.find(params[:product_id])
       end
@@ -42,6 +44,14 @@ module RecordingStudioStripe
       end
 
       private
+
+      def local_prices_only!
+        return if RecordingStudioStripe.configuration.local_mode?
+
+        redirect_to admin_screen_url("prices"),
+                    alert: Copy.t("admin.alerts.prices_live_in_stripe",
+                                  default: "Add prices in Stripe, then sync the product.")
+      end
 
       def price_metadata
         metadata = {}

@@ -176,11 +176,18 @@ en:
         per_item: "This file is larger than your plan allows. Upgrade for bigger uploads."
       admin:
         staff_only: Staff only.
+        alerts:
+          already_linked: That Stripe product is already linked.
+          pick_stripe_product: Pick a Stripe product.
+          stripe_product_missing: That Stripe product was not found.
+          prices_live_in_stripe: Add prices in Stripe, then sync the product.
         notices:
           price_live: Price is live.
           included_amounts_saved: Included amounts are saved.
           product_on_catalogue: "%{name} is on the catalogue."
           product_saved: "%{name} is saved."
+          product_linked: "Linked %{name}."
+          product_synced: "%{name} is synced from Stripe."
         definitions:
           section:
             title: Stripe
@@ -195,8 +202,10 @@ en:
           products:
             title: Products
             new_button: New Product
+            link_button: Link Stripe Product
             edit: Edit
             add_price: Add Price
+            sync: Sync from Stripe
           prices:
             title: Prices
             edit: Edit
@@ -233,6 +242,14 @@ en:
         products:
           new_title: New plan
           new_subtitle: A plan, or an extra pack.
+          link_title: Link a Stripe product
+          link_subtitle: Stripe keeps the product and the prices. You set what it does here.
+          link_empty_title: Nothing to link
+          link_empty_description: Every active Stripe product is already linked, or Stripe has no active products.
+          stripe_product_label: Stripe product
+          link_submit: Link
+          listed_label: Show on plans page
+          sync: Sync from Stripe
           edit_title: "Edit %{name}"
           edit_subtitle_plan: What this plan includes, and what the pricing card says.
           edit_subtitle_pack: This pack does not open features.

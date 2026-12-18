@@ -11,7 +11,9 @@ module RecordingStudioStripe
     end
 
     def call
-      product = Product.find_or_initialize_by(stripe_id: @stripe_product.id)
+      product = Product.find_by(stripe_id: @stripe_product.id)
+      return unless product
+
       metadata = stringify(@stripe_product.try(:metadata))
       preserve_local_metadata(product, metadata)
       type = SubscriptionTypes.normalize(

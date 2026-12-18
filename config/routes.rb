@@ -15,7 +15,9 @@ RecordingStudioStripe::Engine.routes.draw do
   post "allowances", to: "allowances#create"
 
   namespace :admin do
-    resources :products, only: %i[new create edit update]
+    resources :products, only: %i[new create edit update] do
+      member { post :sync }
+    end
     resources :prices, only: %i[new create edit update]
   end
 end

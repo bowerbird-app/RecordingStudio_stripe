@@ -202,11 +202,18 @@ fr:
         per_item: "Ce fichier est plus gros que votre offre. Passez au-dessus pour des envois plus gros."
       admin:
         staff_only: Réservé au personnel.
+        alerts:
+          already_linked: Ce produit Stripe est déjà lié.
+          pick_stripe_product: Choisissez un produit Stripe.
+          stripe_product_missing: Ce produit Stripe est introuvable.
+          prices_live_in_stripe: Ajoutez les tarifs dans Stripe, puis synchronisez le produit.
         notices:
           price_live: Le tarif est en ligne.
           included_amounts_saved: Les montants inclus sont enregistrés.
           product_on_catalogue: "%{name} est au catalogue."
           product_saved: "%{name} est enregistré."
+          product_linked: "%{name} est lié."
+          product_synced: "%{name} est synchronisé depuis Stripe."
         definitions:
           section:
             title: Stripe
@@ -221,8 +228,10 @@ fr:
           products:
             title: Produits
             new_button: Nouveau produit
+            link_button: Lier un produit Stripe
             edit: Modifier
             add_price: Ajouter un tarif
+            sync: Synchroniser depuis Stripe
           prices:
             title: Tarifs
             edit: Modifier
@@ -259,6 +268,14 @@ fr:
         products:
           new_title: Nouvelle offre
           new_subtitle: Une offre, ou un pack extra.
+          link_title: Lier un produit Stripe
+          link_subtitle: Stripe garde le produit et les tarifs. Vous réglez ici ce qu’il fait.
+          link_empty_title: Rien à lier
+          link_empty_description: Chaque produit Stripe actif est déjà lié, ou Stripe n’a aucun produit actif.
+          stripe_product_label: Produit Stripe
+          link_submit: Lier
+          listed_label: Afficher sur la page des offres
+          sync: Synchroniser depuis Stripe
           edit_title: "Modifier %{name}"
           edit_subtitle_plan: Ce que cette offre inclut, et ce que la carte tarifaire affiche.
           edit_subtitle_pack: Ce pack n’ouvre pas de fonctionnalités.

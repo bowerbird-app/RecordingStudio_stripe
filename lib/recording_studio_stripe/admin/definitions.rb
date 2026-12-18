@@ -70,7 +70,13 @@ module RecordingStudioStripe
         klass.blast_radius :site
         klass.query { |_context| RecordingStudioStripe::Product.includes(:paywalls).order(:name) }
         klass.button :new_product,
-                     text: ->(_context) { Copy.t("admin.definitions.products.new_button", default: "New Product") },
+                     text: lambda { |_context|
+                       if RecordingStudioStripe.configuration.local_mode?
+                         Copy.t("admin.definitions.products.new_button", default: "New Product")
+                       else
+                         Copy.t("admin.definitions.products.link_button", default: "Link Stripe Product")
+                       end
+                     },
                      url: ->(_context) { "#{RecordingStudioStripe.configuration.mount_path}/admin/products/new" },
                      visible_if: ->(context) { CatalogueAccess.write_allowed?(context) }
         klass.table do
@@ -84,7 +90,10 @@ module RecordingStudioStripe
                  title: "Opens",
                  sortable: false,
                  value: ->(row, _context) { row.opens_labels.join(", ").presence || "—" }
-          column :active
+          column :visibility,
+                 title: "Visibility",
+                 sortable: false,
+                 value: ->(row, _context) { row.visibility_label }
           column :stripe_id
           action :edit,
                  text: ->(_row, _context) { Copy.t("admin.definitions.products.edit", default: "Edit") },
@@ -92,12 +101,23 @@ module RecordingStudioStripe
                    "#{RecordingStudioStripe.configuration.mount_path}/admin/products/#{row.id}/edit"
                  },
                  visible_if: ->(_row, context) { CatalogueAccess.write_allowed?(context) }
+          action :sync,
+                 text: ->(_row, _context) { Copy.t("admin.definitions.products.sync", default: "Sync from Stripe") },
+                 url: lambda { |row, _context|
+                   "#{RecordingStudioStripe.configuration.mount_path}/admin/products/#{row.id}/sync"
+                 },
+                 method: :post,
+                 visible_if: lambda { |_row, context|
+                   CatalogueAccess.write_allowed?(context) && !RecordingStudioStripe.configuration.local_mode?
+                 }
           action :add_price,
                  text: ->(_row, _context) { Copy.t("admin.definitions.products.add_price", default: "Add Price") },
                  url: lambda { |row, _context|
                    "#{RecordingStudioStripe.configuration.mount_path}/admin/prices/new?product_id=#{row.id}"
                  },
-                 visible_if: ->(_row, context) { CatalogueAccess.write_allowed?(context) }
+                 visible_if: lambda { |_row, context|
+                   CatalogueAccess.write_allowed?(context) && RecordingStudioStripe.configuration.local_mode?
+                 }
         end
         RecordingStudioStripe::Admin::Definitions.const_set(:ProductsScreen, klass)
       end

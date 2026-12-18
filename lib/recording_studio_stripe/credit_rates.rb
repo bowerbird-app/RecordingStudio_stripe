@@ -21,17 +21,25 @@ module RecordingStudioStripe
       new.rows
     end
 
+    def self.rate_for(price)
+      new.rate_for(price)
+    end
+
     def rows
-      Price.active.includes(:product).filter_map { |price| grant_for(price) }
+      Price.active.includes(:product).filter_map { |price| grant_for(price, sellable: true) }
            .group_by { |grant| grant.fetch(:currency) }
            .sort
            .flat_map { |_currency, grants| mark_cheapest(grants) }
     end
 
+    def rate_for(price)
+      grant_for(price, sellable: false)&.fetch(:rate)
+    end
+
     private
 
-    def grant_for(price)
-      return unless listed?(price)
+    def grant_for(price, sellable:)
+      return unless billable?(price, sellable: sellable)
 
       credits = credits_for(price)
       return unless credits
@@ -44,9 +52,10 @@ module RecordingStudioStripe
       }
     end
 
-    def listed?(price)
+    def billable?(price, sellable:)
       product = price.product
-      return false unless product&.active?
+      return false unless product
+      return false if sellable && (!product.active? || !price.active?)
       return false unless price.unit_amount.to_i.positive?
       return false if Trial.fee_kind?(price)
       return false if price.metadata.to_h.stringify_keys["kind"].to_s.casecmp?("trial")

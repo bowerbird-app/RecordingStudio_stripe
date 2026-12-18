@@ -40,6 +40,7 @@
         label: t("recording_studio.stripe.admin.common.description"),
         value: @product.description
       ) %>
+      <%= render "listed" %>
     </div>
 
     <% if @product.plan? %>
@@ -55,6 +56,16 @@
       <%= render FlatPack::Button::Component.new(
         text: t("recording_studio.stripe.admin.common.save"),
         style: :primary,
+        size: :md,
+        type: "submit"
+      ) %>
+    <% end %>
+  <% end %>
+  <% if linking_stripe? && catalogue_writes_allowed? %>
+    <%= form_with url: recording_studio_stripe.sync_admin_product_path(@product), method: :post, local: true do %>
+      <%= render FlatPack::Button::Component.new(
+        text: t("recording_studio.stripe.admin.products.sync"),
+        style: :secondary,
         size: :md,
         type: "submit"
       ) %>

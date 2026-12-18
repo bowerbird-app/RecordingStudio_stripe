@@ -67,6 +67,15 @@ class CreditRatesTest < ActiveSupport::TestCase
     refute_includes names, "One-time plan #{@suffix}"
   end
 
+  test "an archived product still resolves a rate for its price" do
+    product = plan_price(name: "Archived rate #{@suffix}", interval: "month", unit_amount: 1_000, credits: 100,
+                         product_active: false)
+    price = product.prices.first
+
+    assert_equal Rational(10, 1), RecordingStudioStripe::CreditRates.rate_for(price)
+    refute_includes rows_for(@suffix).map(&:product_name), product.name
+  end
+
   private
 
   def rows_for(suffix)

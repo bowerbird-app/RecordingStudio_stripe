@@ -2,13 +2,14 @@
 
 module RecordingStudioStripe
   class CreateProduct
-    def self.call(name:, kind:, description: nil, active: true, paywall_names: [], subscription_type: nil, limits: {},
-                  plan_card: nil, trial_days: nil, trial_unit_amount: nil)
+    def self.call(name:, kind:, description: nil, active: true, listed: false, paywall_names: [],
+                  subscription_type: nil, limits: {}, plan_card: nil, trial_days: nil, trial_unit_amount: nil)
       new(
         name: name,
         kind: kind,
         description: description,
         active: active,
+        listed: listed,
         paywall_names: paywall_names,
         subscription_type: subscription_type,
         limits: limits,
@@ -18,12 +19,13 @@ module RecordingStudioStripe
       ).call
     end
 
-    def initialize(name:, kind:, description:, active:, paywall_names:, subscription_type:, limits:, plan_card:,
-                   trial_days:, trial_unit_amount:)
+    def initialize(name:, kind:, description:, active:, listed:, paywall_names:, subscription_type:, limits:,
+                   plan_card:, trial_days:, trial_unit_amount:)
       @name = name
       @kind = kind
       @description = description
       @active = active
+      @listed = listed
       @paywall_names = paywall_names
       @subscription_type = subscription_type
       @limits = limits
@@ -45,6 +47,7 @@ module RecordingStudioStripe
         description: @description,
         kind: @kind,
         active: @active,
+        listed: @listed,
         subscription_type: type,
         metadata: { "kind" => @kind, "subscription_type" => type }
       )

@@ -9,6 +9,13 @@ module RecordingStudioStripe
   class MissingWebhookSecret < Error; end
   class Forbidden < Error; end
   class InvalidPrice < Error; end
+
+  class AlreadyLinked < Error
+    def initialize(message = nil)
+      super(message || Copy.t("admin.alerts.already_linked", default: "That Stripe product is already linked."))
+    end
+  end
+
   class NoSubscription < Error; end
   class NoCustomer < Error; end
 

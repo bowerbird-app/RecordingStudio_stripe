@@ -412,6 +412,7 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     patch RecordingStudioStripe.configuration.mount_path + "/admin/products/#{starter.id}", params: {
       name: "Starter",
       description: starter.description,
+      listed: "1",
       paywall_names: %w[export_csv],
       limits: { press_kits: 5 },
       plan_card: {

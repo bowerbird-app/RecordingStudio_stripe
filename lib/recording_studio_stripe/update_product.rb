@@ -5,7 +5,7 @@ module RecordingStudioStripe
     include StripeRequest
 
     def self.call(product:, name:, description: nil, paywall_names: [], subscription_type: nil, limits: nil,
-                  plan_card: nil, trial_days: nil, trial_unit_amount: nil)
+                  plan_card: nil, trial_days: nil, trial_unit_amount: nil, listed: nil)
       new(
         product: product,
         name: name,
@@ -15,12 +15,13 @@ module RecordingStudioStripe
         limits: limits,
         plan_card: plan_card,
         trial_days: trial_days,
-        trial_unit_amount: trial_unit_amount
+        trial_unit_amount: trial_unit_amount,
+        listed: listed
       ).call
     end
 
     def initialize(product:, name:, description:, paywall_names:, subscription_type:, limits:, plan_card:,
-                   trial_days:, trial_unit_amount:)
+                   trial_days:, trial_unit_amount:, listed:)
       @product = product
       @name = name
       @description = description
@@ -30,11 +31,13 @@ module RecordingStudioStripe
       @plan_card = plan_card
       @trial_days = trial_days
       @trial_unit_amount = trial_unit_amount
+      @listed = listed
     end
 
     def call
       type = SubscriptionTypes.normalize(@subscription_type.presence || @product.subscription_type)
       @product.assign_attributes(name: @name, description: @description, subscription_type: type)
+      @product.listed = @listed unless @listed.nil?
       @product.metadata = @product.metadata.merge("subscription_type" => type)
       @product.assign_limits(@limits)
       @product.assign_plan_card(@plan_card)

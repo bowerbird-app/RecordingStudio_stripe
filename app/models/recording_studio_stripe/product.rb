@@ -18,9 +18,16 @@ module RecordingStudioStripe
 
     before_validation :assign_default_subscription_type
 
-    scope :plans, -> { where(kind: "plan", active: true) }
+    scope :plans, -> { where(kind: "plan", active: true, listed: true) }
     scope :allowances, -> { where(kind: "allowance", active: true) }
     scope :active, -> { where(active: true) }
+
+    def visibility_label
+      return "Retired" unless active?
+      return "Pack" if allowance?
+
+      listed? ? "Public" : "Hidden"
+    end
 
     def plan?
       kind == "plan"
