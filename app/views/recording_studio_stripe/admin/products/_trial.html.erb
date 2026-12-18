@@ -2,7 +2,12 @@
   <% trial = @product&.trial %>
   <% days_value = params.key?(:trial_days) ? params[:trial_days] : (trial&.offered? ? trial.days : nil) %>
   <% amount_value = params.key?(:trial_unit_amount) ? params[:trial_unit_amount] : (trial&.offered? ? trial.unit_amount : nil) %>
-  <%= render FlatPack::SectionTitle::Component.new(title: t("recording_studio.stripe.admin.trial.title"), class: "my-0") %>
+  <%= render FlatPack::SectionTitle::Component.new(
+  title: t("recording_studio.stripe.admin.trial.title"),
+  size: local_assigns.fetch(:heading_size, :lg),
+  spacing: :none,
+  class: "my-0"
+) %>
   <div class="flex flex-col gap-4">
     <%= render FlatPack::TextInput::Component.new(
       name: "trial_days",

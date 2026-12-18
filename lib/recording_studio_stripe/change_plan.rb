@@ -26,7 +26,7 @@ module RecordingStudioStripe
     private
 
     def live_plan_price?
-      @price.active? && @price.recurring? && @price.product&.plan?
+      @price.active? && @price.recurring? && @price.product&.plan? && @price.product.active?
     end
 
     def current_subscription

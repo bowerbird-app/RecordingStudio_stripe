@@ -388,20 +388,7 @@ module RecordingStudioStripe
     end
 
     def handle_price_upsert(stripe_price)
-      product_id = stripe_price_product_id(stripe_price)
-      if product_id.present? && Product.find_by(stripe_id: product_id).blank?
-        raise OrderingRace, "Price product is not in the catalogue yet"
-      end
-
       UpsertPrice.call(stripe_price)
-    end
-
-    def stripe_price_product_id(stripe_price)
-      product = stripe_get(stripe_price, :product)
-      return if product.blank?
-      return product if product.is_a?(String)
-
-      stripe_get(product, :id) || product.to_s
     end
 
     def root_from(session)

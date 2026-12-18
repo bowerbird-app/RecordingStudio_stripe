@@ -246,8 +246,13 @@ module RecordingStudioStripe
         existing
       end
 
-      def list(_params = {})
-        List.new(@store[:products].values)
+      def list(params = {})
+        products = @store[:products].values
+        if params.key?(:active)
+          wanted = params[:active] == true || params[:active].to_s == "true"
+          products = products.select { |product| (product.active != false) == wanted }
+        end
+        List.new(products)
       end
     end
 
@@ -277,8 +282,20 @@ module RecordingStudioStripe
         existing = retrieve(id)
         existing.metadata = params[:metadata] if params.key?(:metadata)
         existing.active = params[:active] if params.key?(:active)
+        existing.unit_amount = params[:unit_amount] if params.key?(:unit_amount)
         @store[:prices][id] = existing
         existing
+      end
+
+      def list(params = {})
+        prices = @store[:prices].values
+        product_id = params[:product]
+        prices = prices.select { |price| price.product.to_s == product_id.to_s } if product_id.present?
+        if params.key?(:active)
+          wanted = params[:active] == true || params[:active].to_s == "true"
+          prices = prices.select { |price| (price.active != false) == wanted }
+        end
+        List.new(prices)
       end
     end
 

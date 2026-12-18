@@ -85,19 +85,19 @@ module RecordingStudioStripe
       return Copy.t("billing.nothing_to_charge") if active.empty?
       return single_line_subtitle(active.first.subscription) if active.size == 1
 
-      names = active.map { |line| line.subscription.price&.product&.name }.compact
+      names = active.filter_map { |line| line.subscription.price&.product&.display_title }
       Copy.t("billing.on_plans", names: names.to_sentence)
     end
 
     def single_line_subtitle(subscription)
       return trial_subtitle(subscription) if subscription.trialing?
 
-      Copy.t("billing.on_plan", name: subscription.price&.product&.name)
+      Copy.t("billing.on_plan", name: subscription.price&.product&.display_title)
     end
 
     def trial_subtitle(subscription)
       date = subscription.current_period_end
-      return Copy.t("billing.on_plan", name: subscription.price&.product&.name) unless date
+      return Copy.t("billing.on_plan", name: subscription.price&.product&.display_title) unless date
 
       price = subscription.price
       labeled_date = Copy.long_date(date)

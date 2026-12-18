@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-18
+
+### Added
+- Admin links an existing Stripe Product when Stripe is connected. Kind comes from the Product's active Prices: a recurring Price is a plan (a one-time trial fee on that Product stays a plan), and one-time Prices only are an extra pack. With no active Prices, metadata `kind` is used when it is `plan` or `allowance`, otherwise the link is a plan. The link form picks the Product first (the option shows the name, the kind, and the active Price count). A plan’s second step is titled Configure and sets plan group, paywalls, limits, trial, the pricing card, and whether the plan shows on `/plans`. An extra pack’s second step is titled Confirm and skips those fields. Linking imports that Product's Prices and merges `kind`, `subscription_type`, `limit_*`, and `trial_*` into the Stripe Product metadata
+- Sync from Stripe on a linked Product (`POST /billing/admin/products/:id/sync`)
+- `listed` on Products. Public is active and listed. Hidden is active and unlisted. Retired is archived in Stripe
+- `CreditRates.rate_for` for a price whose Product is archived
+- Optional display title on a plan (`plan_card["title"]`). Customer-facing plan titles use it. Blank falls back to the Stripe product name. Sync and product webhooks keep it
+
+### Changed
+- With Stripe connected, Admin no longer creates Products or Prices. Local mode still does. `CreateProduct` and `CreatePrice` stay available to callers
+- `/plans` lists public plans only. Hidden plans stay purchasable from a direct checkout or change-plan link. Retired plans are not for sale and cannot be switched to. A current subscriber keeps paywalls, limits, included usage, cancel, resume, and a switch to a public plan
+- `product.created`, `product.updated`, `price.created`, and `price.updated` update linked rows only. An unlinked Stripe Product is ignored and the webhook still returns 200. A linked Product update keeps `listed`, paywalls, the pricing card, and trial keys that were not in the Stripe payload
+
+### Upgrade notes
+- Bump to **0.35.0** and run the new migration. It adds `listed` (default false) and sets `listed` true for existing active plans, so those plans stay on `/plans`
+- Copy it with `bin/rails generate recording_studio_stripe:migrations`, then `bin/rails db:migrate`
+- `stripe_id` is already unique. Linking the same Stripe Product again is refused
+- Create new Products and Prices in Stripe, then link them. A new link is hidden until **Show on plans page** is checked
+- Product and price webhooks no longer insert catalogue rows. Link the Product first. Sync, or a later webhook, updates it
+- Compare [v0.34.0...v0.35.0](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.34.0...v0.35.0)
+
 ## [0.34.0] - 2026-11-19
 
 ### Changed

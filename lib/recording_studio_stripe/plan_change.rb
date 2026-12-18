@@ -6,7 +6,7 @@ module RecordingStudioStripe
 
     def self.build(root_recording:, price_id:)
       price = Price.active.includes(:product).find_by(id: price_id)
-      return unless price&.product&.plan? && price.recurring?
+      return unless open_for_new_sale?(price)
 
       subscription = Subscription.current_for(
         root_recording_id: root_recording.id,
@@ -17,6 +17,12 @@ module RecordingStudioStripe
 
       new(subscription: subscription, price: price)
     end
+
+    def self.open_for_new_sale?(price)
+      product = price&.product
+      product&.plan? && product.active? && price.recurring?
+    end
+    private_class_method :open_for_new_sale?
 
     def initialize(subscription:, price:)
       @subscription = subscription
@@ -34,7 +40,7 @@ module RecordingStudioStripe
     end
 
     def to_name
-      @to_price.product.name
+      @to_price.product.display_title
     end
 
     def title

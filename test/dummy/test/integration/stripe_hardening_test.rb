@@ -202,11 +202,43 @@ class StripeHardeningTest < ActionDispatch::IntegrationTest
     refute RecordingStudioStripe::WebhookEvent.exists?(stripe_id: "evt_cus_conflict")
   end
 
-  test "product and price webhooks upsert the catalogue" do
+  test "product and price webhooks update linked rows and ignore the rest" do
+    post "/webhooks/stripe",
+         params: stripe_event(
+           "evt_prod_unknown",
+           "product.created",
+           {
+             "id" => "prod_webhook_unknown",
+             "name" => "Unlinked",
+             "active" => true,
+             "metadata" => { "kind" => "plan", "subscription_type" => "studio" }
+           }
+         ),
+         as: :json
+
+    assert_response :success
+    assert_nil RecordingStudioStripe::Product.find_by(stripe_id: "prod_webhook_unknown")
+
+    product = RecordingStudioStripe::Product.create!(
+      stripe_id: "prod_webhook",
+      name: "Old name",
+      kind: "plan",
+      active: true,
+      listed: false,
+      subscription_type: "studio",
+      metadata: {
+        "kind" => "plan",
+        "subscription_type" => "studio",
+        "plan_card" => { "title" => "Public name", "subtitle" => "Keep me" },
+        "trial_days" => "14"
+      }
+    )
+    product.assign_paywalls(%w[generate_image])
+
     post "/webhooks/stripe",
          params: stripe_event(
            "evt_prod_up",
-           "product.created",
+           "product.updated",
            {
              "id" => "prod_webhook",
              "name" => "Webhook Plan",
@@ -217,8 +249,32 @@ class StripeHardeningTest < ActionDispatch::IntegrationTest
          as: :json
 
     assert_response :success
-    product = RecordingStudioStripe::Product.find_by!(stripe_id: "prod_webhook")
+    product.reload
     assert_equal "Webhook Plan", product.name
+    assert_equal "Public name", product.display_title
+    refute product.listed?
+    assert_equal "Keep me", product.card_subtitle
+    assert_equal "14", product.metadata["trial_days"]
+    assert_equal %w[generate_image], product.paywalls.pluck(:name)
+
+    post "/webhooks/stripe",
+         params: stripe_event(
+           "evt_price_unknown",
+           "price.created",
+           {
+             "id" => "price_unknown",
+             "product" => "prod_not_linked",
+             "unit_amount" => 500,
+             "currency" => "usd",
+             "active" => true,
+             "recurring" => { "interval" => "month" },
+             "metadata" => {}
+           }
+         ),
+         as: :json
+
+    assert_response :success
+    assert_nil RecordingStudioStripe::Price.find_by(stripe_id: "price_unknown")
 
     post "/webhooks/stripe",
          params: stripe_event(

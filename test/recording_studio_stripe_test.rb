@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioStripeTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.34.0", ::RecordingStudioStripe::VERSION
+    assert_equal "0.35.0", ::RecordingStudioStripe::VERSION
   end
 
   def test_engine_exists
@@ -102,10 +102,10 @@ class RecordingStudioStripeTest < Minitest::Test
 
     assert_includes root_lock, "flat_pack (0.2.0)"
     assert_includes root_lock, "tag: v0.2.0"
-    assert_includes root_lock, "recording_studio_stripe (0.34.0)"
+    assert_includes root_lock, "recording_studio_stripe (0.35.0)"
     assert_includes dummy_lock, "flat_pack (0.2.0)"
     assert_includes dummy_lock, "tag: v0.2.0"
-    assert_includes dummy_lock, "recording_studio_stripe (0.34.0)"
+    assert_includes dummy_lock, "recording_studio_stripe (0.35.0)"
   end
 
   def test_billing_application_controller_protects_forgery_before_controller_auth
@@ -219,6 +219,7 @@ class RecordingStudioStripeTest < Minitest::Test
 
     assert_includes importmap, "@hotwired/turbo-rails"
     assert_includes importmap, "controllers/recording_studio_admin"
+    refute_includes importmap, "controllers/recording_studio_stripe"
   end
 
   def test_dummy_tailwind_scans_engine_components
@@ -632,7 +633,7 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes edit, 't("recording_studio.stripe.admin.products.this_plan")'
     assert_includes edit, 't("recording_studio.stripe.admin.products.what_they_get")'
     assert_includes edit, 't("recording_studio.stripe.admin.common.save")'
-    assert_includes new_view, 't("recording_studio.stripe.admin.products.new_title")'
+    assert_includes new_view, "recording_studio.stripe.admin.products.new_title"
     assert_includes new_view, 't("recording_studio.stripe.admin.products.kind_label")'
     assert_includes card, "Collapse::Component"
     assert_includes card, 't("recording_studio.stripe.admin.plan_card.title")'

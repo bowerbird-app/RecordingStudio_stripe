@@ -109,6 +109,7 @@ module RecordingStudioStripe
       product.stripe_id ||= "prod_local_#{name.parameterize.underscore}"
       product.description = description
       product.active = true
+      product.listed = kind == "plan"
       product.subscription_type = type
       product.metadata = { "kind" => kind, "subscription_type" => type }
       product.save!

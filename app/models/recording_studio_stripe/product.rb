@@ -18,9 +18,16 @@ module RecordingStudioStripe
 
     before_validation :assign_default_subscription_type
 
-    scope :plans, -> { where(kind: "plan", active: true) }
+    scope :plans, -> { where(kind: "plan", active: true, listed: true) }
     scope :allowances, -> { where(kind: "allowance", active: true) }
     scope :active, -> { where(active: true) }
+
+    def visibility_label
+      return "Retired" unless active?
+      return "Pack" if allowance?
+
+      listed? ? "Public" : "Hidden"
+    end
 
     def plan?
       kind == "plan"
@@ -73,6 +80,14 @@ module RecordingStudioStripe
       return {} unless raw.is_a?(Hash)
 
       raw.stringify_keys
+    end
+
+    def card_title
+      plan_card_settings["title"].presence
+    end
+
+    def display_title
+      card_title || name
     end
 
     def card_subtitle

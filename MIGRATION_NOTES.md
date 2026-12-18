@@ -12,6 +12,23 @@
 - FlatPack `>= 0.1.360` (UsageMeter `limit: 0`, Button form submit). This repo pins GitHub tag `v0.2.0` (`~> 0.2`). Hosts on `0.1.x` still resolve
 - Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
 
+## 0.35.0
+
+`0.35.0` adds `listed` on `recording_studio_stripe_products` (`boolean`, default `false`, null false). Copy the migration and run it:
+
+```bash
+bin/rails generate recording_studio_stripe:migrations
+bin/rails db:migrate
+```
+
+The migration sets `listed` true for rows that are already `kind = 'plan'` and `active`. Those plans stay on `/plans`. New links default to hidden until staff check **Show on plans page**. `stripe_id` stays unique. A Stripe Product cannot be linked twice.
+
+When Stripe is connected, create Products and Prices in Stripe, then link the Product in Admin. Kind is inferred from the active Prices (recurring is a plan, one-time only is an extra pack). The link form picks the Product, then titles the next step Configure for a plan and Confirm for an extra pack. Plan fields appear only for a plan. Sync from Stripe updates the linked Product and its Prices. Webhooks for `product.created`, `product.updated`, `price.created`, and `price.updated` skip a Stripe Product that is not already linked. They still return 200. A linked update keeps `listed`, paywalls, the pricing card (including a local display title), and trial keys Stripe did not send. Staff set that title on the plan. Blank uses the Stripe product name. `product.display_title` is what customers see.
+
+Local mode (development or test, no Stripe key and no client) still creates Products and Prices from Admin.
+
+A retired plan (`active` false) is off `/plans` and cannot be bought or switched to. Subscribers already on it keep features, limits, included usage, and `CreditRates.rate_for`. They can cancel, resume, and switch to a public plan.
+
 ## 0.34.0
 
 `0.34.0` does not add a Stripe migration. Hosts MUST run the Recording Studio 7.4, 7.5, and 7.7 migrations if they have not. Copy them from Recording Studio, then migrate:

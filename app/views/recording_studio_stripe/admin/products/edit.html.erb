@@ -19,6 +19,13 @@
       ) %>
       <% if @product.plan? %>
         <%= render FlatPack::TextInput::Component.new(
+          name: "plan_card[title]",
+          label: t("recording_studio.stripe.admin.products.display_title"),
+          value: @product.card_title,
+          placeholder: @product.name,
+          help_text: t("recording_studio.stripe.admin.products.display_title_help")
+        ) %>
+        <%= render FlatPack::TextInput::Component.new(
           name: "plan_card[subtitle]",
           label: t("recording_studio.stripe.admin.common.subtitle"),
           value: @product.card_subtitle,
@@ -40,6 +47,7 @@
         label: t("recording_studio.stripe.admin.common.description"),
         value: @product.description
       ) %>
+      <%= render "listed" %>
     </div>
 
     <% if @product.plan? %>
@@ -55,6 +63,16 @@
       <%= render FlatPack::Button::Component.new(
         text: t("recording_studio.stripe.admin.common.save"),
         style: :primary,
+        size: :md,
+        type: "submit"
+      ) %>
+    <% end %>
+  <% end %>
+  <% if linking_stripe? && catalogue_writes_allowed? %>
+    <%= form_with url: recording_studio_stripe.sync_admin_product_path(@product), method: :post, local: true do %>
+      <%= render FlatPack::Button::Component.new(
+        text: t("recording_studio.stripe.admin.products.sync"),
+        style: :secondary,
         size: :md,
         type: "submit"
       ) %>

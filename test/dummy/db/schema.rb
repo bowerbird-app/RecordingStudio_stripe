@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_17_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -255,6 +255,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_120000) do
     t.string "stripe_id", null: false
     t.string "subscription_type", default: "plan", null: false
     t.datetime "updated_at", null: false
+    t.boolean "listed", default: false, null: false
     t.index ["kind", "active"], name: "index_recording_studio_stripe_products_on_kind_and_active"
     t.index ["stripe_id"], name: "index_recording_studio_stripe_products_on_stripe_id", unique: true
     t.index ["subscription_type"], name: "index_recording_studio_stripe_products_on_subscription_type"
