@@ -13,6 +13,7 @@ module RecordingStudioStripe
         subscription_type: SubscriptionTypes.normalize(price.product.subscription_type)
       )
       return unless subscription&.active?
+      return if subscription.complimentary?
       return if subscription.price_id == price.id
 
       new(subscription: subscription, price: price)

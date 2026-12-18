@@ -35,6 +35,8 @@ module RecordingStudioStripe
     end
 
     def call
+      raise ComplimentaryPlan, Copy.t("alerts.complimentary_no_stripe") if @product&.complimentary?
+
       type = SubscriptionTypes.normalize(@subscription_type.presence || @product.subscription_type)
       @product.assign_attributes(name: @name, description: @description, subscription_type: type)
       @product.listed = @listed unless @listed.nil?

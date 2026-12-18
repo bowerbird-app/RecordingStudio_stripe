@@ -54,7 +54,7 @@
       <%= render FlatPack::Grid::Component.new(cols: 2, gap: :lg) do %>
         <%= render RecordingStudioStripe::CurrentPlanComponent.new(
           subscription: line.subscription,
-          can_manage: @show_manage_billing
+          can_manage: @show_manage_billing && !line.subscription.complimentary?
         ) %>
       <% end %>
     <% end %>

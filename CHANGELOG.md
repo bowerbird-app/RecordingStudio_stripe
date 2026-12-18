@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-18
+
+### Added
+- Complimentary plans. A complimentary plan is a local Product and one $0 monthly Price. `stripe_id` is null. Staff grant it to a workspace and revoke it later. It does not expire. Paywalls, standing limits, and monthly included meters match a paid plan
+- Admin: New Complimentary Plan, Grant Complimentary Plan, and Revoke on an active complimentary subscription. Those screens need Accessible `:admin` on the site-admin root
+
+### Changed
+- `/plans` and Cents per credit skip complimentary products
+- Billing shows Complimentary and hides Manage billing on Stripe and Cancel for that subscription
+- Checkout from a complimentary plan starts a new Stripe Checkout session. When the paid subscription becomes active, the complimentary row is canceled in the same transaction
+- `StartPortalSession`, `CancelSubscription`, `ResumeSubscription`, and `ChangePlan` do not call Stripe for a complimentary subscription
+
+### Upgrade notes
+- Bump to **0.36.0** and run the new migration. `stripe_id` becomes nullable on Products, Prices, and Subscriptions. `customer_id` becomes nullable on Subscriptions. Products and Subscriptions gain `complimentary` (default false)
+- Copy it with `bin/rails generate recording_studio_stripe:migrations`, then `bin/rails db:migrate`
+- Existing rows stay paid. A null `stripe_id` is only valid when `complimentary` is true
+- Cancel a live paid subscription before granting a complimentary plan in that plan group
+- Compare [v0.35.0...v0.36.0](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.35.0...v0.36.0)
+
 ## [0.35.0] - 2026-12-18
 
 ### Added
@@ -931,7 +950,9 @@ First product cut of Recording Studio Stripe. The repo started as the addon temp
 
 Template environment work. See git history if you still have a copy from the gem template.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.34.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.0...HEAD
+[0.36.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.35.0...v0.36.0
+[0.35.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.33.1...v0.34.0
 [0.33.1]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.33.0...v0.33.1
 [0.33.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.32.0...v0.33.0

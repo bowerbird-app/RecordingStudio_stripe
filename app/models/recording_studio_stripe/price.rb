@@ -6,13 +6,18 @@ module RecordingStudioStripe
 
     belongs_to :product, class_name: "RecordingStudioStripe::Product"
 
-    validates :stripe_id, presence: true, uniqueness: true
+    validates :stripe_id, presence: true, unless: :complimentary?
+    validates :stripe_id, uniqueness: { allow_nil: true }
     validates :currency, presence: true
     validates :unit_amount, numericality: { greater_than_or_equal_to: 0 }
 
     scope :active, -> { where(active: true) }
     scope :recurring, -> { where.not(interval: nil) }
     scope :one_time, -> { where(interval: nil) }
+
+    def complimentary?
+      product&.complimentary?
+    end
 
     def recurring?
       interval.present?

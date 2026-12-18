@@ -21,6 +21,8 @@ module RecordingStudioStripe
     end
 
     def call
+      raise InvalidPrice, Copy.t("alerts.price_not_for_sale") if @price.product&.complimentary?
+
       validate_price!
 
       if @price.recurring? && live_subscription
@@ -80,10 +82,13 @@ module RecordingStudioStripe
     end
 
     def live_subscription
-      Subscription.current_for(
+      subscription = Subscription.current_for(
         root_recording_id: @root_recording.id,
         subscription_type: subscription_type
       )
+      return if subscription&.complimentary?
+
+      subscription
     end
 
     def subscription_type

@@ -45,22 +45,26 @@ module RecordingStudioStripe
       subscription = find_subscription(stripe_id, type)
       return subscription if stale_event?(subscription) || canceled_terminal?(subscription, stripe_id)
 
-      period_start = resolve_period_start(subscription, now)
-      period_end = resolve_period_end(subscription, period_start)
-      subscription.assign_attributes(
-        stripe_id: stripe_id,
-        root_recording_id: @root_recording.id,
-        customer: customer,
-        price: @price,
-        subscription_type: type,
-        status: @status,
-        cancel_at_period_end: @cancel_at_period_end,
-        current_period_start: period_start,
-        current_period_end: period_end,
-        scheduled_price: next_scheduled_price(subscription),
-        metadata: merged_metadata(subscription)
-      )
-      subscription.save!
+      ApplicationRecord.transaction do
+        ComplimentaryRetirement.call(root_recording: @root_recording, subscription_type: type,
+                                     status: @status, keeping: subscription)
+        period_start = resolve_period_start(subscription, now)
+        period_end = resolve_period_end(subscription, period_start)
+        subscription.assign_attributes(
+          stripe_id: stripe_id,
+          root_recording_id: @root_recording.id,
+          customer: customer,
+          price: @price,
+          subscription_type: type,
+          status: @status,
+          cancel_at_period_end: @cancel_at_period_end,
+          current_period_start: period_start,
+          current_period_end: period_end,
+          scheduled_price: next_scheduled_price(subscription),
+          metadata: merged_metadata(subscription)
+        )
+        subscription.save!
+      end
       subscription
     end
 
@@ -79,8 +83,13 @@ module RecordingStudioStripe
     def find_subscription(stripe_id, type)
       Subscription.find_by(stripe_id: stripe_id) ||
         pending_checkout(type) ||
-        Subscription.current_for(root_recording_id: @root_recording.id, subscription_type: type) ||
+        paid_current(type) ||
         Subscription.new(stripe_id: stripe_id)
+    end
+
+    def paid_current(type)
+      subscription = Subscription.current_for(root_recording_id: @root_recording.id, subscription_type: type)
+      subscription unless subscription&.complimentary?
     end
 
     def pending_checkout(type)

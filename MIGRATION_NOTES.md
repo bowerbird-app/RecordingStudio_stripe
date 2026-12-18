@@ -12,6 +12,23 @@
 - FlatPack `>= 0.1.360` (UsageMeter `limit: 0`, Button form submit). This repo pins GitHub tag `v0.2.0` (`~> 0.2`). Hosts on `0.1.x` still resolve
 - Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
 
+## 0.36.0
+
+`0.36.0` adds complimentary plans. They are local Products and Subscriptions. Stripe is not called to create, grant, revoke, or bill them.
+
+Copy the migration and run it:
+
+```bash
+bin/rails generate recording_studio_stripe:migrations
+bin/rails db:migrate
+```
+
+The migration makes `stripe_id` nullable on `recording_studio_stripe_products`, `recording_studio_stripe_prices`, and `recording_studio_stripe_subscriptions`. PostgreSQL unique indexes still allow many nulls. It makes `customer_id` nullable on subscriptions. It adds `complimentary` (`boolean`, default false, null false) on products and subscriptions.
+
+A complimentary plan is `complimentary: true`, `kind: plan`, `active: true`, `listed: false`, and `stripe_id: nil`, with one $0 monthly Price (`stripe_id: nil`). Staff grant it from Admin. It stays active until revoked. A live paid subscription in that plan group blocks the grant. Checkout of a paid plan cancels the complimentary row when the paid subscription becomes active, inside the same transaction, so the one-live-subscription index does not collide.
+
+`stripe_id` stays required when `complimentary` is false. `customer` stays required on a paid subscription.
+
 ## 0.35.0
 
 `0.35.0` adds `listed` on `recording_studio_stripe_products` (`boolean`, default `false`, null false). Copy the migration and run it:

@@ -35,10 +35,11 @@ module RecordingStudioStripe
     end
 
     def live_plan?(price)
-      Subscription.current_for(
+      subscription = Subscription.current_for(
         root_recording_id: current_billing_root.id,
         subscription_type: SubscriptionTypes.normalize(price.product&.subscription_type)
-      )&.active?
+      )
+      subscription&.active? && !subscription.complimentary?
     end
   end
 end

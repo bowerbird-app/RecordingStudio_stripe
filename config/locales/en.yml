@@ -85,6 +85,8 @@ en:
         ends_this_period: Ends this period
         change_scheduled: Change scheduled
         change_plan: Change plan
+        complimentary: Complimentary
+        complimentary_detail: On the house. No card, and it doesn't renew.
         update_card: Update card
         stay_on_named: "Stay on %{name}"
         stay_on_this: Stay on this plan
@@ -162,6 +164,15 @@ en:
         pick_which_resume: Pick which plan to resume.
         pick_which_keep: Pick which plan to keep.
         price_not_for_sale: Price is not for sale
+        complimentary_cancel_paid_first: Cancel the paid subscription first.
+        complimentary_not_a_plan: Pick an active complimentary plan.
+        complimentary_staff_revoke: This plan is complimentary. Staff revoke it.
+        complimentary_use_checkout: This plan is complimentary. Choose a paid plan to check out.
+        complimentary_no_portal: This plan is complimentary. There is no Stripe billing to open.
+        complimentary_no_stripe: This plan is complimentary. Stripe is not involved.
+        complimentary_no_extra_price: A complimentary plan has one monthly price. Edit the plan to change it.
+        complimentary_included_number: Included amounts are whole numbers.
+        complimentary_unknown_group: Pick a plan group.
         choose_live_price: Choose a live Price
         start_subscription: Start a subscription first
         stripe_no_item: Stripe has no item on this subscription
@@ -186,6 +197,10 @@ en:
           included_amounts_saved: Included amounts are saved.
           product_on_catalogue: "%{name} is on the catalogue."
           product_saved: "%{name} is saved."
+          complimentary_created: "%{name} is a complimentary plan."
+          complimentary_saved: "%{name} is saved."
+          complimentary_granted: "%{name} is on this workspace."
+          complimentary_revoked: Complimentary plan revoked.
           product_linked: "Linked %{name}."
           product_synced: "%{name} is synced from Stripe."
         definitions:
@@ -203,6 +218,7 @@ en:
             title: Products
             new_button: New Product
             link_button: Link Stripe Product
+            new_complimentary: New Complimentary Plan
             edit: Edit
             add_price: Add Price
             sync: Sync from Stripe
@@ -219,6 +235,8 @@ en:
             title: Customers
           subscriptions:
             title: Subscriptions
+            grant: Grant Complimentary Plan
+            revoke: Revoke
           credit_rates:
             title: Cents per credit
           widgets:
@@ -300,6 +318,23 @@ en:
           help: They pay this now. The plan price starts when the trial ends.
         limits:
           help: Blank means none. Monthly and yearly share this number.
+        complimentary:
+          new_title: New complimentary plan
+          new_subtitle: Lives in this app. Stripe never sees it.
+          edit_title: "Edit %{name}"
+          edit_subtitle: What this free plan includes.
+          create: Create complimentary plan
+          save: Save complimentary plan
+          grant_title: Grant a complimentary plan
+          grant_subtitle: Free until you revoke it. No expiry.
+          grant_empty: Create a complimentary plan first.
+          grant: Grant plan
+          workspace: Workspace
+          workspace_fallback: Workspace
+          plan: Plan
+          note: Note
+          note_help: Optional. Only staff see this.
+          included: "Included %{label} each month"
         plan_card:
           title: Pricing card
           hide_heading: Hide on the card

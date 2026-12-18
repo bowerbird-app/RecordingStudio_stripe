@@ -13,6 +13,7 @@ module RecordingStudioStripe
 
     def call
       return { url: @return_url, local: true, unavailable: true } if RecordingStudioStripe.configuration.local_mode?
+      raise ComplimentaryPlan, Copy.t("alerts.complimentary_no_portal") if complimentary_only?
 
       customer = Customer.find_by(root_recording_id: @root_recording.id)
       raise NoCustomer unless customer
@@ -22,6 +23,23 @@ module RecordingStudioStripe
         return_url: @return_url
       )
       { url: session.url }
+    end
+
+    private
+
+    def complimentary_only?
+      return false unless subscription_model
+
+      live = subscription_model.current.where(root_recording_id: @root_recording.id)
+      live.exists? && !live.exists?(complimentary: false)
+    end
+
+    def subscription_model
+      return unless defined?(ActiveRecord::Base)
+
+      RecordingStudioStripe::Subscription
+    rescue NameError
+      nil
     end
   end
 end

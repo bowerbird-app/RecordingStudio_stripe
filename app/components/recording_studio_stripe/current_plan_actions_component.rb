@@ -21,6 +21,7 @@ module RecordingStudioStripe
 
     def extra_badges
       badges = []
+      badges << badge(Copy.t("billing.complimentary"), :info) if @subscription.complimentary?
       badges << badge(Copy.t("billing.ends_this_period"), :warning) if @state.show_period_end?
       badges << badge(Copy.t("billing.change_scheduled"), :info) if @state.scheduled_change?
       return if badges.empty?
@@ -33,6 +34,8 @@ module RecordingStudioStripe
     end
 
     def action_buttons
+      return [change_plan_button] if @subscription.complimentary?
+
       [update_card_button, stay_button, change_plan_button, keep_plan_button, cancel_link]
     end
 

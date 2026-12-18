@@ -8,6 +8,10 @@ module RecordingStudioStripe
     def active?
       true
     end
+
+    def complimentary?
+      false
+    end
   end
 
   class PlansComponentTest < ActiveSupport::TestCase

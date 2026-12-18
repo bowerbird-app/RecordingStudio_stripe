@@ -18,6 +18,7 @@ module RecordingStudioStripe
 
   class NoSubscription < Error; end
   class NoCustomer < Error; end
+  class ComplimentaryPlan < Error; end
 
   class PlanLimitReached < Error
     attr_reader :handle

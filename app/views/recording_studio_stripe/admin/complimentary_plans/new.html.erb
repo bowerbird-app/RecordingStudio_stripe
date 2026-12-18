@@ -1,0 +1,20 @@
+<% content_for :title, t("recording_studio.stripe.admin.complimentary.new_title") %>
+<% content_for :subtitle, t("recording_studio.stripe.admin.complimentary.new_subtitle") %>
+<% flat_pack_page_nav(
+  round: true,
+  style: :default,
+  back_href: admin_screen_url("products"),
+  back_tooltip: t("recording_studio.stripe.admin.nav.products")
+) %>
+
+<div class="flex w-full flex-col gap-6">
+  <%= form_with url: recording_studio_stripe.admin_complimentary_plans_path, method: :post, local: true, class: "flex max-w-xl flex-col gap-6" do %>
+    <%= render "fields" %>
+    <%= render FlatPack::Button::Component.new(
+      text: t("recording_studio.stripe.admin.complimentary.create"),
+      style: :primary,
+      size: :md,
+      type: "submit"
+    ) %>
+  <% end %>
+</div>

@@ -14,6 +14,7 @@ module RecordingStudioStripe
     def call
       subscription = live_subscription
       raise NoSubscription, Copy.t("alerts.nothing_to_resume") unless subscription
+      raise ComplimentaryPlan, Copy.t("alerts.complimentary_staff_revoke") if subscription.complimentary?
 
       unless RecordingStudioStripe.configuration.local_mode?
         Client.current.v1.subscriptions.update(

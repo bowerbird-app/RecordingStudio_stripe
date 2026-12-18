@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -227,7 +227,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.string "interval"
     t.jsonb "metadata", default: {}, null: false
     t.uuid "product_id", null: false
-    t.string "stripe_id", null: false
+    t.string "stripe_id"
     t.integer "unit_amount", null: false
     t.datetime "updated_at", null: false
     t.index ["product_id", "interval"], name: "idx_on_product_id_interval_239437eeae"
@@ -252,10 +252,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.string "kind", default: "plan", null: false
     t.jsonb "metadata", default: {}, null: false
     t.string "name", null: false
-    t.string "stripe_id", null: false
+    t.string "stripe_id"
     t.string "subscription_type", default: "plan", null: false
     t.datetime "updated_at", null: false
     t.boolean "listed", default: false, null: false
+    t.boolean "complimentary", default: false, null: false
     t.index ["kind", "active"], name: "index_recording_studio_stripe_products_on_kind_and_active"
     t.index ["stripe_id"], name: "index_recording_studio_stripe_products_on_stripe_id", unique: true
     t.index ["subscription_type"], name: "index_recording_studio_stripe_products_on_subscription_type"
@@ -266,15 +267,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.datetime "created_at", null: false
     t.datetime "current_period_end"
     t.datetime "current_period_start"
-    t.uuid "customer_id", null: false
+    t.uuid "customer_id"
     t.jsonb "metadata", default: {}, null: false
     t.uuid "price_id"
     t.uuid "root_recording_id", null: false
     t.uuid "scheduled_price_id"
     t.string "status", null: false
-    t.string "stripe_id", null: false
+    t.string "stripe_id"
     t.string "subscription_type", default: "plan", null: false
     t.datetime "updated_at", null: false
+    t.boolean "complimentary", default: false, null: false
     t.index ["customer_id"], name: "index_recording_studio_stripe_subscriptions_on_customer_id"
     t.index ["price_id"], name: "index_recording_studio_stripe_subscriptions_on_price_id"
     t.index ["root_recording_id", "status"], name: "idx_on_root_recording_id_status_0c1c783865"

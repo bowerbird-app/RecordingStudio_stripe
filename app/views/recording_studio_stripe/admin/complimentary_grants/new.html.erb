@@ -1,0 +1,45 @@
+<% content_for :title, t("recording_studio.stripe.admin.complimentary.grant_title") %>
+<% content_for :subtitle, t("recording_studio.stripe.admin.complimentary.grant_subtitle") %>
+<% flat_pack_page_nav(
+  round: true,
+  style: :default,
+  back_href: admin_screen_url("subscriptions"),
+  back_tooltip: t("recording_studio.stripe.admin.definitions.section.link_subscriptions")
+) %>
+
+<div class="flex w-full flex-col gap-6">
+  <% if @plans.empty? %>
+    <%= render FlatPack::Alert::Component.new(
+      description: t("recording_studio.stripe.admin.complimentary.grant_empty"),
+      style: :info
+    ) %>
+  <% end %>
+  <%= form_with url: recording_studio_stripe.admin_complimentary_grants_path, method: :post, local: true, class: "flex max-w-xl flex-col gap-6" do %>
+    <%= render FlatPack::Select::Component.new(
+      name: "root_recording_id",
+      label: t("recording_studio.stripe.admin.complimentary.workspace"),
+      required: true,
+      value: params[:root_recording_id],
+      options: @workspaces
+    ) %>
+    <%= render FlatPack::Select::Component.new(
+      name: "product_id",
+      label: t("recording_studio.stripe.admin.complimentary.plan"),
+      required: true,
+      value: params[:product_id],
+      options: @plans.map { |plan| [plan.name, plan.id] }
+    ) %>
+    <%= render FlatPack::TextInput::Component.new(
+      name: "note",
+      label: t("recording_studio.stripe.admin.complimentary.note"),
+      value: params[:note],
+      help_text: t("recording_studio.stripe.admin.complimentary.note_help")
+    ) %>
+    <%= render FlatPack::Button::Component.new(
+      text: t("recording_studio.stripe.admin.complimentary.grant"),
+      style: :primary,
+      size: :md,
+      type: "submit"
+    ) %>
+  <% end %>
+</div>

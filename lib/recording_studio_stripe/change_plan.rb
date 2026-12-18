@@ -19,6 +19,7 @@ module RecordingStudioStripe
 
       subscription = current_subscription
       raise NoSubscription, Copy.t("alerts.start_subscription") unless subscription
+      raise ComplimentaryPlan, Copy.t("alerts.complimentary_use_checkout") if subscription.complimentary?
 
       apply_comparison(subscription)
     end

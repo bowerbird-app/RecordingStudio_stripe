@@ -24,6 +24,7 @@ module RecordingStudioStripe
     end
 
     def description
+      return Copy.t("billing.complimentary_detail") if @subscription.complimentary?
       return if @subscription.price.present?
 
       Copy.t("billing.catching_up")
@@ -39,6 +40,7 @@ module RecordingStudioStripe
     end
 
     def renews_on
+      return if @subscription.complimentary?
       return if @subscription.trialing? || @subscription.canceling? || @subscription.past_due? || canceled?
 
       days = days_until(@subscription.current_period_end)

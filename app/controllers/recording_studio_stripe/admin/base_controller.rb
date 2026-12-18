@@ -17,6 +17,12 @@ module RecordingStudioStripe
         render plain: Copy.t("admin.staff_only", default: "Staff only."), status: :forbidden
       end
 
+      def require_catalogue_admin!
+        return if catalogue_writes_allowed?
+
+        render plain: Copy.t("admin.staff_only", default: "Staff only."), status: :forbidden
+      end
+
       def admin_authorized?
         CatalogueAccess.allowed?(
           actor: current_admin_actor,

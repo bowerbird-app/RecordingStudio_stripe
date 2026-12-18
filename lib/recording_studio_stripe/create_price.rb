@@ -15,6 +15,8 @@ module RecordingStudioStripe
     end
 
     def call
+      raise ComplimentaryPlan, Copy.t("alerts.complimentary_no_extra_price") if @product&.complimentary?
+
       validate_interval!
       stripe_id = create_stripe_id
       Price.create!(

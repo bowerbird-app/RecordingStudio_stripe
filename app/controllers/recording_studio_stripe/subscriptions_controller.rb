@@ -35,7 +35,7 @@ module RecordingStudioStripe
 
       ChangePlan.call(root_recording: current_billing_root, price: price, actor: current_actor)
       redirect_to recording_studio_stripe.root_path, notice: plan_change_notice(price)
-    rescue NoSubscription, InvalidPrice => e
+    rescue NoSubscription, InvalidPrice, ComplimentaryPlan => e
       redirect_to recording_studio_stripe.engine_plans_path, alert: e.message
     end
 
@@ -45,7 +45,7 @@ module RecordingStudioStripe
         subscription_type: params[:subscription_type]
       )
       redirect_to recording_studio_stripe.root_path, notice: cancel_notice(subscription)
-    rescue NoSubscription => e
+    rescue NoSubscription, ComplimentaryPlan => e
       redirect_to recording_studio_stripe.root_path, alert: e.message
     end
 
@@ -55,7 +55,7 @@ module RecordingStudioStripe
         subscription_type: params[:subscription_type]
       )
       redirect_to recording_studio_stripe.root_path, notice: Copy.t("notices.billing_keeps_going")
-    rescue NoSubscription => e
+    rescue NoSubscription, ComplimentaryPlan => e
       redirect_to recording_studio_stripe.root_path, alert: e.message
     end
 

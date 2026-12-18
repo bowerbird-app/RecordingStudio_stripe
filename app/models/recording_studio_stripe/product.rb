@@ -10,7 +10,8 @@ module RecordingStudioStripe
     has_many :product_paywalls, class_name: "RecordingStudioStripe::ProductPaywall", dependent: :delete_all
     has_many :paywalls, through: :product_paywalls, class_name: "RecordingStudioStripe::Paywall"
 
-    validates :stripe_id, presence: true, uniqueness: true
+    validates :stripe_id, presence: true, unless: :complimentary?
+    validates :stripe_id, uniqueness: { allow_nil: true }
     validates :name, presence: true
     validates :kind, inclusion: { in: KINDS }
     validates :subscription_type, presence: true
@@ -23,6 +24,7 @@ module RecordingStudioStripe
     scope :active, -> { where(active: true) }
 
     def visibility_label
+      return "Complimentary" if complimentary?
       return "Retired" unless active?
       return "Pack" if allowance?
 
