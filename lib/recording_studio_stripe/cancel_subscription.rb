@@ -14,6 +14,7 @@ module RecordingStudioStripe
     def call
       subscription = live_subscription
       raise NoSubscription, Copy.t("alerts.nothing_to_cancel") unless subscription
+      raise ComplimentaryPlan, Copy.t("alerts.complimentary_staff_revoke") if subscription.complimentary?
 
       if downgrade_now?(subscription)
         cancel_now(subscription)

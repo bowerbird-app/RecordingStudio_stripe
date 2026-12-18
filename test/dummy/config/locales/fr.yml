@@ -111,6 +111,8 @@ fr:
         ends_this_period: Finit cette période
         change_scheduled: Changement prévu
         change_plan: Changer d’offre
+        complimentary: Offerte
+        complimentary_detail: C’est offert. Pas de carte, et ça ne se renouvelle pas.
         update_card: Mettre à jour la carte
         stay_on_named: "Rester sur %{name}"
         stay_on_this: Rester sur cette offre
@@ -188,6 +190,15 @@ fr:
         pick_which_resume: Choisissez quelle offre reprendre.
         pick_which_keep: Choisissez quelle offre garder.
         price_not_for_sale: Ce tarif n’est pas en vente
+        complimentary_cancel_paid_first: Résiliez d’abord l’abonnement payant.
+        complimentary_not_a_plan: Choisissez une offre offerte active.
+        complimentary_staff_revoke: Cette offre est offerte. Le personnel la retire.
+        complimentary_use_checkout: Cette offre est offerte. Choisissez une offre payante pour payer.
+        complimentary_no_portal: Cette offre est offerte. Il n’y a pas de facturation Stripe à ouvrir.
+        complimentary_no_stripe: Cette offre est offerte. Stripe n’est pas dans le coup.
+        complimentary_no_extra_price: Une offre offerte a un seul tarif mensuel. Modifiez l’offre pour le changer.
+        complimentary_included_number: Les montants inclus sont des nombres entiers.
+        complimentary_unknown_group: Choisissez un groupe d’offres.
         choose_live_price: Choisissez un tarif en vigueur
         start_subscription: Commencez d’abord une offre
         stripe_no_item: Stripe n’a pas d’élément sur cet abonnement
@@ -212,6 +223,10 @@ fr:
           included_amounts_saved: Les montants inclus sont enregistrés.
           product_on_catalogue: "%{name} est au catalogue."
           product_saved: "%{name} est enregistré."
+          complimentary_created: "%{name} est une offre offerte."
+          complimentary_saved: "%{name} est enregistrée."
+          complimentary_granted: "%{name} est sur cet espace."
+          complimentary_revoked: Offre offerte retirée.
           product_linked: "%{name} est lié."
           product_synced: "%{name} est synchronisé depuis Stripe."
         definitions:
@@ -229,6 +244,7 @@ fr:
             title: Produits
             new_button: Nouveau produit
             link_button: Lier un produit Stripe
+            new_complimentary: Nouvelle offre offerte
             edit: Modifier
             add_price: Ajouter un tarif
             sync: Synchroniser depuis Stripe
@@ -245,6 +261,8 @@ fr:
             title: Clients
           subscriptions:
             title: Abonnements
+            grant: Accorder une offre offerte
+            revoke: Retirer
           credit_rates:
             title: Centimes par crédit
           widgets:
@@ -326,6 +344,23 @@ fr:
           help: Ils paient ça maintenant. Le tarif de l’offre commence à la fin de l’essai.
         limits:
           help: Vide veut dire aucun. Mensuel et annuel partagent ce chiffre.
+        complimentary:
+          new_title: Nouvelle offre offerte
+          new_subtitle: Elle vit dans cette app. Stripe ne la voit pas.
+          edit_title: "Modifier %{name}"
+          edit_subtitle: Ce que cette offre offerte inclut.
+          create: Créer l’offre offerte
+          save: Enregistrer l’offre offerte
+          grant_title: Accorder une offre offerte
+          grant_subtitle: Gratuite jusqu’à ce que vous la retiriez. Pas d’expiration.
+          grant_empty: Créez d’abord une offre offerte.
+          grant: Accorder l’offre
+          workspace: Espace
+          workspace_fallback: Espace
+          plan: Offre
+          note: Note
+          note_help: Facultatif. Seul le personnel la voit.
+          included: "%{label} inclus chaque mois"
         plan_card:
           title: Carte tarifaire
           hide_heading: Masquer sur la carte

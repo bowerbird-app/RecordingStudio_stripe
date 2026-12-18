@@ -14,6 +14,8 @@ module RecordingStudioStripe
     end
 
     def call
+      raise ComplimentaryPlan, Copy.t("alerts.complimentary_no_extra_price") if @price&.complimentary?
+
       @price.metadata = merge_metadata(@price.metadata, @metadata)
       update_stripe
       @price.save!

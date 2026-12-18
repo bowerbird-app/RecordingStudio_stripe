@@ -1,0 +1,39 @@
+<%= render FlatPack::SectionTitle::Component.new(title: t("recording_studio.stripe.admin.products.this_plan"), class: "my-0") %>
+<div class="flex flex-col gap-4">
+  <%= render FlatPack::TextInput::Component.new(
+    name: "name",
+    label: t("recording_studio.stripe.admin.common.name"),
+    required: true,
+    value: @product&.name,
+    placeholder: t("recording_studio.stripe.admin.products.name_placeholder")
+  ) %>
+  <% if RecordingStudioStripe::SubscriptionTypes.configured? %>
+    <%= render FlatPack::Select::Component.new(
+      name: "subscription_type",
+      label: t("recording_studio.stripe.admin.common.group"),
+      required: true,
+      value: @product&.subscription_type.presence || params[:subscription_type].presence || RecordingStudioStripe::SubscriptionTypes.keys.first,
+      options: RecordingStudioStripe::SubscriptionTypes.select_options
+    ) %>
+  <% end %>
+  <%= render FlatPack::TextInput::Component.new(
+    name: "description",
+    label: t("recording_studio.stripe.admin.common.description"),
+    value: @product&.description,
+    placeholder: t("recording_studio.stripe.admin.products.description_placeholder")
+  ) %>
+</div>
+
+<%= render FlatPack::SectionTitle::Component.new(title: t("recording_studio.stripe.admin.products.what_they_get"), class: "my-0") %>
+<div class="flex flex-col gap-4">
+  <%= render "recording_studio_stripe/admin/products/paywalls" %>
+  <%= render "recording_studio_stripe/admin/products/limits" %>
+  <% RecordingStudioStripe::Meter.order(:name).each do |meter| %>
+    <%= render FlatPack::TextInput::Component.new(
+      name: "included[#{meter.name}]",
+      label: t("recording_studio.stripe.admin.complimentary.included", label: meter.label.downcase),
+      value: included_field_value(meter.name),
+      placeholder: "1000"
+    ) %>
+  <% end %>
+</div>

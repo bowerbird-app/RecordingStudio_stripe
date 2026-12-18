@@ -6,12 +6,14 @@ module RecordingStudioStripe
 
     ACTIVE_STATUSES = %w[active trialing past_due].freeze
 
-    belongs_to :customer, class_name: "RecordingStudioStripe::Customer"
+    belongs_to :customer, class_name: "RecordingStudioStripe::Customer", optional: true
     belongs_to :price, class_name: "RecordingStudioStripe::Price", optional: true
     belongs_to :scheduled_price, class_name: "RecordingStudioStripe::Price", optional: true
     has_many :domain_events, class_name: "RecordingStudioStripe::DomainEvent", dependent: :delete_all
 
-    validates :stripe_id, presence: true, uniqueness: true
+    validates :stripe_id, presence: true, unless: :complimentary?
+    validates :stripe_id, uniqueness: { allow_nil: true }
+    validates :customer, presence: true, unless: :complimentary?
     validates :root_recording_id, presence: true
     validates :status, presence: true
     validates :subscription_type, presence: true

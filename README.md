@@ -141,6 +141,8 @@ Each plan Product belongs to one group. A workspace holds one live Stripe Subscr
 
 A `past_due` plan still counts as subscribed. Paywalls stay open and standing caps stay on that plan until Stripe marks it canceled. That is the grace period. Billing shows **Past due** and **Update card** so people can fix the card in Stripe.
 
+A complimentary plan never touches Stripe. Staff create it in Admin (name, description, plan group, paywalls, standing limits, and one monthly included amount per meter) and grant it to a workspace. It stays active until staff revoke it. There is no expiry date. It opens the same paywalls, standing limits, and monthly included meters as a paid plan. It does not appear on `/plans` or on Cents per credit. Billing shows **Complimentary** and hides Manage billing on Stripe and Cancel. The person can still choose a paid plan. Checkout starts a normal Stripe session, and the complimentary row is canceled when that paid subscription becomes active. A grant is refused while a paid subscription in that plan group is still live.
+
 `account.billing.meter(:ai_tokens)` uses the live plan that includes that meter. Prefer `account.billing.line(:studio).meter(:ai_tokens)` when two plans both include it. New usage rows store that plan group. Call `spend` when the work must not run over the included amount. `record` still writes the fact after the work happened, even if that puts usage over remaining.
 
 A `credits` meter can price several operations without a separate quota for each one. Set `included_credits` on the plan Price. A one-time pack uses `meter` `credits` and `allowance` for the pack size. Remaining credits are the plan include, plus purchased packs, minus weighted usage.

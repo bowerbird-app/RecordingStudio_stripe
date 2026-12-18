@@ -89,7 +89,7 @@ module RecordingStudioStripe
     end
 
     def trial_offer?
-      @product.trial.offered? && !current? && !@subscription&.active?
+      @product.trial.offered? && !current? && !paid_subscription&.active?
     end
 
     def inclusions
@@ -122,7 +122,7 @@ module RecordingStudioStripe
       return unless price
       return signup_link if @guest
       return current_button if current?
-      return change_button if @subscription&.active?
+      return change_button if paid_subscription&.active?
 
       checkout_button
     end
@@ -134,8 +134,10 @@ module RecordingStudioStripe
     end
 
     def current?
-      @subscription&.price_id == price&.id
+      paid_subscription&.price_id == price&.id
     end
+
+    def paid_subscription = (@subscription unless @subscription.blank? || @subscription.complimentary?)
 
     def current_button
       plan_button(text: Copy.t("plans.current_plan"), style: :secondary)
@@ -174,9 +176,9 @@ module RecordingStudioStripe
     end
 
     def change_label
-      return Copy.t("plans.switch_now") unless @subscription&.price
+      return Copy.t("plans.switch_now") unless paid_subscription&.price
 
-      if ComparePrices.upgrade?(from: @subscription.price, to: price)
+      if ComparePrices.upgrade?(from: paid_subscription.price, to: price)
         Copy.t("plans.upgrade")
       else
         Copy.t("plans.downgrade")

@@ -17,6 +17,7 @@ module RecordingStudioStripe
 
     def show_manage_billing?
       return false unless billing.customer
+      return false if complimentary_only?
       return false unless RecordingStudioStripe.accessible_loaded?
 
       RecordingStudioAccessible.authorized?(
@@ -24,6 +25,11 @@ module RecordingStudioStripe
         recording: current_billing_root,
         role: :admin
       )
+    end
+
+    def complimentary_only?
+      live = Subscription.current.where(root_recording_id: current_billing_root.id)
+      live.exists? && !live.exists?(complimentary: false)
     end
 
     def show_see_usage?

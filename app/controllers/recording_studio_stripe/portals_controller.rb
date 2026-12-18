@@ -15,6 +15,8 @@ module RecordingStudioStripe
       else
         redirect_to result[:url], allow_other_host: true
       end
+    rescue ComplimentaryPlan => e
+      redirect_to recording_studio_stripe.root_path, alert: e.message
     rescue NoCustomer
       redirect_to recording_studio_stripe.root_path,
                   alert: Copy.t("alerts.portal_needs_pay")

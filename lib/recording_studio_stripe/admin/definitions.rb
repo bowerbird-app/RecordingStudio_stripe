@@ -60,7 +60,7 @@ module RecordingStudioStripe
       end
       # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
 
-      # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+      # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metrics/PerceivedComplexity, Metrics/BlockLength
       def products_screen
         klass = Class.new(RecordingStudioAdmin::Screen)
         klass.key "products"
@@ -78,6 +78,14 @@ module RecordingStudioStripe
                        end
                      },
                      url: ->(_context) { "#{RecordingStudioStripe.configuration.mount_path}/admin/products/new" },
+                     visible_if: ->(context) { CatalogueAccess.write_allowed?(context) }
+        klass.button :new_complimentary,
+                     text: lambda { |_context|
+                       Copy.t("admin.definitions.products.new_complimentary", default: "New Complimentary Plan")
+                     },
+                     url: lambda { |_context|
+                       "#{RecordingStudioStripe.configuration.mount_path}/admin/complimentary_plans/new"
+                     },
                      visible_if: ->(context) { CatalogueAccess.write_allowed?(context) }
         klass.table do
           column :name
@@ -98,7 +106,12 @@ module RecordingStudioStripe
           action :edit,
                  text: ->(_row, _context) { Copy.t("admin.definitions.products.edit", default: "Edit") },
                  url: lambda { |row, _context|
-                   "#{RecordingStudioStripe.configuration.mount_path}/admin/products/#{row.id}/edit"
+                   mount = RecordingStudioStripe.configuration.mount_path
+                   if row.complimentary?
+                     "#{mount}/admin/complimentary_plans/#{row.id}/edit"
+                   else
+                     "#{mount}/admin/products/#{row.id}/edit"
+                   end
                  },
                  visible_if: ->(_row, context) { CatalogueAccess.write_allowed?(context) }
           action :sync,
@@ -107,21 +120,25 @@ module RecordingStudioStripe
                    "#{RecordingStudioStripe.configuration.mount_path}/admin/products/#{row.id}/sync"
                  },
                  method: :post,
-                 visible_if: lambda { |_row, context|
-                   CatalogueAccess.write_allowed?(context) && !RecordingStudioStripe.configuration.local_mode?
+                 visible_if: lambda { |row, context|
+                   CatalogueAccess.write_allowed?(context) &&
+                     !row.complimentary? &&
+                     !RecordingStudioStripe.configuration.local_mode?
                  }
           action :add_price,
                  text: ->(_row, _context) { Copy.t("admin.definitions.products.add_price", default: "Add Price") },
                  url: lambda { |row, _context|
                    "#{RecordingStudioStripe.configuration.mount_path}/admin/prices/new?product_id=#{row.id}"
                  },
-                 visible_if: lambda { |_row, context|
-                   CatalogueAccess.write_allowed?(context) && RecordingStudioStripe.configuration.local_mode?
+                 visible_if: lambda { |row, context|
+                   CatalogueAccess.write_allowed?(context) &&
+                     !row.complimentary? &&
+                     RecordingStudioStripe.configuration.local_mode?
                  }
         end
         RecordingStudioStripe::Admin::Definitions.const_set(:ProductsScreen, klass)
       end
-      # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
+      # rubocop:enable Metrics/AbcSize, Metrics/MethodLength, Metrics/PerceivedComplexity, Metrics/BlockLength
 
       # rubocop:disable Metrics/AbcSize
       def prices_screen
@@ -250,26 +267,55 @@ module RecordingStudioStripe
         RecordingStudioStripe::Admin::Definitions.const_set(:CustomersScreen, klass)
       end
 
+      # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
       def subscriptions_screen
         klass = Class.new(RecordingStudioAdmin::Screen)
         klass.key "subscriptions"
         klass.icon :arrow_path
         klass.title { Copy.t("admin.definitions.subscriptions.title", default: "Subscriptions") }
-        klass.subtitle "What Stripe says is current"
+        klass.subtitle "Paid plans and complimentary plans"
         klass.blast_radius :site
-        klass.query { |_context| RecordingStudioStripe::Subscription.includes(:price, :customer).order(updated_at: :desc) }
+        klass.query do |_context|
+          RecordingStudioStripe::Subscription.includes(:customer, price: :product).order(updated_at: :desc)
+        end
+        klass.button :grant_complimentary,
+                     text: lambda { |_context|
+                       Copy.t("admin.definitions.subscriptions.grant", default: "Grant Complimentary Plan")
+                     },
+                     url: lambda { |_context|
+                       "#{RecordingStudioStripe.configuration.mount_path}/admin/complimentary_grants/new"
+                     },
+                     visible_if: ->(context) { CatalogueAccess.write_allowed?(context) }
         klass.table do
+          column :plan,
+                 title: "Plan",
+                 sortable: false,
+                 value: ->(row, _context) { row.price&.product&.name || "—" }
           column :stripe_id
           column :subscription_type,
                  title: "Plan group",
                  sortable: false,
                  value: ->(row, _context) { row.subscription_type_label }
           column :status
+          column :billing,
+                 title: "Billing",
+                 sortable: false,
+                 value: ->(row, _context) { row.complimentary? ? "Complimentary" : "Stripe" }
           column :cancel_at_period_end
           column :current_period_end
+          action :revoke,
+                 text: ->(_row, _context) { Copy.t("admin.definitions.subscriptions.revoke", default: "Revoke") },
+                 url: lambda { |row, _context|
+                   "#{RecordingStudioStripe.configuration.mount_path}/admin/subscriptions/#{row.id}/revoke"
+                 },
+                 method: :post,
+                 visible_if: lambda { |row, context|
+                   row.complimentary? && row.active? && CatalogueAccess.write_allowed?(context)
+                 }
         end
         RecordingStudioStripe::Admin::Definitions.const_set(:SubscriptionsScreen, klass)
       end
+      # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
 
       # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
       def widgets

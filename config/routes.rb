@@ -19,5 +19,10 @@ RecordingStudioStripe::Engine.routes.draw do
       member { post :sync }
     end
     resources :prices, only: %i[new create edit update]
+    resources :complimentary_plans, only: %i[new create edit update]
+    resources :complimentary_grants, only: %i[new create]
+    resources :subscriptions, only: [] do
+      member { post :revoke }
+    end
   end
 end

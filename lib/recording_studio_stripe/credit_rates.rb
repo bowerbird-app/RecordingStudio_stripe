@@ -39,6 +39,7 @@ module RecordingStudioStripe
     private
 
     def grant_for(price, sellable:)
+      return if price.product&.complimentary?
       return unless billable?(price, sellable: sellable)
 
       credits = credits_for(price)

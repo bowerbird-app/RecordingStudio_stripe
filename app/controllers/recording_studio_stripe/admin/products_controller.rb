@@ -30,6 +30,11 @@ module RecordingStudioStripe
 
       def edit
         @product = Product.find(params[:id])
+        if @product.complimentary?
+          redirect_to edit_admin_complimentary_plan_path(@product)
+          return
+        end
+
         @selected_paywall_names = @product.paywalls.map(&:name)
         @listed = @product.listed?
       end
@@ -47,7 +52,7 @@ module RecordingStudioStripe
                                    name: @product.name,
                                    default: "%{name} is saved.")
         # rubocop:enable Style/FormatStringToken
-      rescue InvalidPrice, ActiveRecord::RecordInvalid, Stripe::StripeError => e
+      rescue InvalidPrice, ActiveRecord::RecordInvalid, ComplimentaryPlan, Stripe::StripeError => e
         flash.now[:alert] = e.message
         @selected_paywall_names = Array(params[:paywall_names])
         @listed = listed_from_params?
@@ -56,6 +61,11 @@ module RecordingStudioStripe
 
       def sync
         product = Product.find(params[:id])
+        if product.complimentary?
+          redirect_to admin_screen_url("products"), alert: Copy.t("alerts.complimentary_no_stripe")
+          return
+        end
+
         SyncProduct.call(product: product)
         redirect_to admin_screen_url("products"), notice: synced_notice(product)
       rescue InvalidPrice, ActiveRecord::RecordInvalid, Stripe::StripeError => e

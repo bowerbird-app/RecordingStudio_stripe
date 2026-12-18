@@ -7,6 +7,9 @@ module RecordingStudioStripe
 
       def new
         @product = Product.find(params[:product_id])
+        return unless @product.complimentary?
+
+        redirect_to admin_screen_url("products"), alert: Copy.t("alerts.complimentary_no_extra_price")
       end
 
       def create
@@ -20,7 +23,7 @@ module RecordingStudioStripe
         )
         redirect_to admin_screen_url("prices"),
                     notice: Copy.t("admin.notices.price_live", default: "Price is live.")
-      rescue InvalidPrice, ActiveRecord::RecordInvalid => e
+      rescue InvalidPrice, ActiveRecord::RecordInvalid, ComplimentaryPlan => e
         @product = Product.find_by(id: params[:product_id])
         flash.now[:alert] = e.message
         render :new, status: :unprocessable_entity
@@ -38,7 +41,7 @@ module RecordingStudioStripe
         redirect_to admin_screen_url("prices"),
                     notice: Copy.t("admin.notices.included_amounts_saved",
                                    default: "Included amounts are saved.")
-      rescue InvalidPrice, ActiveRecord::RecordInvalid => e
+      rescue InvalidPrice, ActiveRecord::RecordInvalid, ComplimentaryPlan => e
         flash.now[:alert] = e.message
         render :edit, status: :unprocessable_entity
       end
