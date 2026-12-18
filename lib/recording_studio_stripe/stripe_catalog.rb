@@ -16,6 +16,10 @@ module RecordingStudioStripe
       new.import_prices(product)
     end
 
+    def self.kind_for(stripe_product_id, metadata: nil)
+      new.kind_for(stripe_product_id, metadata: metadata)
+    end
+
     def unlinked_active_products
       linked = Product.pluck(:stripe_id)
       each_item(products_list).filter_map do |stripe_product|
@@ -25,10 +29,16 @@ module RecordingStudioStripe
         name = stripe_get(stripe_product, :name).to_s
         next if name.blank?
 
-        summary = price_summary(stripe_id)
-        label = summary.present? ? "#{name}, #{summary}" : name
-        [label, stripe_id]
+        prices = active_prices(stripe_id)
+        kind = kind_from(prices, stripe_get(stripe_product, :metadata))
+        summary = prices.filter_map { |stripe_price| summarize_price(stripe_price) }.join(", ")
+        label = [name, summary.presence, kind_name(kind)].compact.join(", ")
+        { label: label, stripe_id: stripe_id, kind: kind }
       end
+    end
+
+    def kind_for(stripe_product_id, metadata: nil)
+      kind_from(active_prices(stripe_product_id), metadata)
     end
 
     def retrieve_product(stripe_id)
@@ -53,9 +63,25 @@ module RecordingStudioStripe
       Client.current.v1.products.list(active: true, limit: 100)
     end
 
-    def price_summary(stripe_product_id)
+    def active_prices(stripe_product_id)
       list = Client.current.v1.prices.list(product: stripe_product_id, active: true, limit: 100)
-      each_item(list).filter_map { |stripe_price| summarize_price(stripe_price) }.join(", ")
+      each_item(list)
+    end
+
+    def kind_from(prices, metadata)
+      return "plan" if prices.any? { |stripe_price| stripe_get(stripe_price, :recurring).present? }
+      return "allowance" if prices.any?
+
+      stored = metadata.to_h.stringify_keys["kind"].to_s
+      Product::KINDS.include?(stored) ? stored : "plan"
+    end
+
+    def kind_name(kind)
+      if kind == "allowance"
+        Copy.t("admin.products.kind_pack", default: "Extra pack")
+      else
+        Copy.t("admin.products.kind_plan", default: "Plan")
+      end
     end
 
     def summarize_price(stripe_price)

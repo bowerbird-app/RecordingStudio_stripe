@@ -4,7 +4,7 @@ module RecordingStudioStripe
   class LinkProduct
     include StripeRequest
 
-    def self.call(stripe_id:, kind:, paywall_names: [], subscription_type: nil, limits: {}, plan_card: nil,
+    def self.call(stripe_id:, kind: nil, paywall_names: [], subscription_type: nil, limits: {}, plan_card: nil,
                   trial_days: nil, trial_unit_amount: nil, listed: false, description: nil)
       new(
         stripe_id: stripe_id,
@@ -38,13 +38,15 @@ module RecordingStudioStripe
       if @stripe_id.blank?
         raise InvalidPrice, Copy.t("admin.alerts.pick_stripe_product", default: "Pick a Stripe product.")
       end
-      raise InvalidPrice, "Kind must be plan or allowance" unless Product::KINDS.include?(@kind)
       raise AlreadyLinked if Product.exists?(stripe_id: @stripe_id)
+
+      stripe_product = StripeCatalog.retrieve_product(@stripe_id)
+      @kind = resolve_kind(stripe_product)
+      raise InvalidPrice, "Kind must be plan or allowance" unless Product::KINDS.include?(@kind)
 
       type = SubscriptionTypes.normalize(@subscription_type)
       raise InvalidPrice, "Unknown plan group" if @kind == "plan" && !SubscriptionTypes.known?(type)
 
-      stripe_product = StripeCatalog.retrieve_product(@stripe_id)
       product = build_product(stripe_product, type)
       product.save!
       product.assign_paywalls(@paywall_names)
@@ -59,6 +61,12 @@ module RecordingStudioStripe
     end
 
     private
+
+    def resolve_kind(stripe_product)
+      return @kind.to_s if @kind.present?
+
+      StripeCatalog.kind_for(@stripe_id, metadata: stripe_get(stripe_product, :metadata))
+    end
 
     def build_product(stripe_product, type)
       metadata = stringify_metadata(stripe_get(stripe_product, :metadata))

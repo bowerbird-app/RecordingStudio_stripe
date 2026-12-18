@@ -3,7 +3,7 @@
 module RecordingStudioStripe
   module Admin
     class ProductsController < BaseController
-      helper_method :linking_stripe?
+      helper_method :linking_stripe?, :stripe_product_options, :link_form_data
 
       def new
         prepare_form
@@ -12,7 +12,7 @@ module RecordingStudioStripe
 
       def create
         product = if linking_stripe?
-                    LinkProduct.call(stripe_id: params[:stripe_id], kind: params.require(:kind), **product_attrs)
+                    LinkProduct.call(stripe_id: params[:stripe_id], kind: params[:kind].presence, **product_attrs)
                   else
                     CreateProduct.call(name: params.require(:name), kind: params.require(:kind), **product_attrs)
                   end
@@ -62,6 +62,19 @@ module RecordingStudioStripe
 
       def linking_stripe?
         !RecordingStudioStripe.configuration.local_mode?
+      end
+
+      def stripe_product_options
+        Array(@stripe_products).map { |product| [product[:label], product[:stripe_id]] }
+      end
+
+      def link_form_data
+        kinds = Array(@stripe_products).to_h { |product| [product[:stripe_id], product[:kind]] }
+        {
+          controller: "recording-studio-stripe--catalog-kind",
+          action: "change->recording-studio-stripe--catalog-kind#refresh",
+          "recording-studio-stripe--catalog-kind-kinds-value": kinds.to_json
+        }
       end
 
       def prepare_form

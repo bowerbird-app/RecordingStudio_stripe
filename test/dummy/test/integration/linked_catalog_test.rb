@@ -42,6 +42,9 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "New plan"
     assert_includes response.body, "Show on plans page"
+    assert_includes response.body, "Plan or extra pack"
+    assert_includes response.body, 'data-controller="recording-studio-stripe--catalog-kind"'
+    assert_select "select[name=kind]"
     assert_select "button", text: "Create"
   end
 
@@ -78,8 +81,13 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Link a Stripe product"
-    assert_includes response.body, "Remote Pro, $29/month"
+    assert_includes response.body, "Remote Pro, $29/month, Plan"
+    assert_includes response.body, "Other Remote, $9/month, Plan"
     assert_includes response.body, "Show on plans page"
+    assert_includes response.body, 'data-controller="recording-studio-stripe--catalog-kind"'
+    assert_includes response.body, "data-recording-studio-stripe--catalog-kind-target=\"planFields\""
+    refute_includes response.body, "Plan or extra pack"
+    assert_select "select[name=kind]", count: 0
 
     assert_difference -> { RecordingStudioStripe::Product.count }, 1 do
       post "#{mount}/admin/products", params: link_params(remote.id)
@@ -124,6 +132,45 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
 
     indexes = RecordingStudioStripe::Product.connection.indexes(:recording_studio_stripe_products)
     assert indexes.any? { |index| index.unique && index.columns == ["stripe_id"] }
+  end
+
+  test "kind is inferred from stripe prices when the link omits it" do
+    switch_to_root!(@admin_recording)
+    client = use_stripe_client
+
+    recurring = client.v1.products.create(name: "Recurring", metadata: { "kind" => "allowance" })
+    client.v1.prices.create(product: recurring.id, unit_amount: 2_900, currency: "usd", recurring: { interval: "month" })
+
+    with_fee = client.v1.products.create(name: "With Fee", metadata: {})
+    client.v1.prices.create(product: with_fee.id, unit_amount: 2_900, currency: "usd", recurring: { interval: "month" })
+    client.v1.prices.create(product: with_fee.id, unit_amount: 100, currency: "usd", metadata: { "kind" => "trial_fee" })
+
+    pack = client.v1.products.create(name: "Token Pack", metadata: { "kind" => "plan" })
+    client.v1.prices.create(product: pack.id, unit_amount: 1_000, currency: "usd")
+
+    stored_pack = client.v1.products.create(name: "Stored Pack", metadata: { "kind" => "allowance" })
+    blank = client.v1.products.create(name: "Blank", metadata: { "kind" => "nope" })
+    chosen = client.v1.products.create(name: "Chosen Pack", metadata: {})
+    client.v1.prices.create(product: chosen.id, unit_amount: 2_900, currency: "usd", recurring: { interval: "month" })
+
+    get "#{mount}/admin/products/new"
+
+    assert_includes response.body, "Token Pack, $10, Extra pack"
+    assert_includes response.body, "Recurring, $29/month, Plan"
+    form = css_select("form[data-controller='recording-studio-stripe--catalog-kind']").first
+    kinds = JSON.parse(form["data-recording-studio-stripe--catalog-kind-kinds-value"])
+    assert_equal "allowance", kinds[pack.id]
+    assert_equal "plan", kinds[recurring.id]
+    assert_equal "plan", kinds[with_fee.id]
+    assert_equal "allowance", kinds[stored_pack.id]
+    assert_equal "plan", kinds[blank.id]
+
+    assert_equal "plan", linked_kind(recurring.id)
+    assert_equal "plan", linked_kind(with_fee.id)
+    assert_equal "allowance", linked_kind(pack.id)
+    assert_equal "allowance", linked_kind(stored_pack.id)
+    assert_equal "plan", linked_kind(blank.id)
+    assert_equal "allowance", linked_kind(chosen.id, kind: "allowance")
   end
 
   test "sync refreshes stripe fields and keeps local settings" do
@@ -386,10 +433,18 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     super
   end
 
-  def link_params(stripe_id, listed: nil)
+  def linked_kind(stripe_id, kind: nil)
+    product = RecordingStudioStripe::LinkProduct.call(
+      stripe_id: stripe_id,
+      kind: kind,
+      subscription_type: "studio"
+    )
+    product.kind
+  end
+
+  def link_params(stripe_id, listed: nil, kind: nil)
     params = {
       stripe_id: stripe_id,
-      kind: "plan",
       subscription_type: "studio",
       paywall_names: %w[generate_image],
       limits: { press_kits: 4 },
@@ -398,6 +453,7 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
       plan_card: { subtitle: "For the remote team" }
     }
     params[:listed] = listed if listed
+    params[:kind] = kind if kind
     params
   end
 

@@ -23,7 +23,7 @@ bin/rails db:migrate
 
 The migration sets `listed` true for rows that are already `kind = 'plan'` and `active`. Those plans stay on `/plans`. New links default to hidden until staff check **Show on plans page**. `stripe_id` stays unique. A Stripe Product cannot be linked twice.
 
-When Stripe is connected, create Products and Prices in Stripe, then link the Product in Admin. Sync from Stripe updates the linked Product and its Prices. Webhooks for `product.created`, `product.updated`, `price.created`, and `price.updated` skip a Stripe Product that is not already linked. They still return 200. A linked update keeps `listed`, paywalls, the pricing card, and trial keys Stripe did not send.
+When Stripe is connected, create Products and Prices in Stripe, then link the Product in Admin. Kind is inferred from the active Prices (recurring is a plan, one-time only is an extra pack). Sync from Stripe updates the linked Product and its Prices. Webhooks for `product.created`, `product.updated`, `price.created`, and `price.updated` skip a Stripe Product that is not already linked. They still return 200. A linked update keeps `listed`, paywalls, the pricing card, and trial keys Stripe did not send. Pin `app/javascript/recording_studio_stripe/controllers` under `controllers/recording_studio_stripe` so the link form can hide plan fields for an extra pack.
 
 Local mode (development or test, no Stripe key and no client) still creates Products and Prices from Admin.
 
