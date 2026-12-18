@@ -19,6 +19,13 @@
       ) %>
       <% if @product.plan? %>
         <%= render FlatPack::TextInput::Component.new(
+          name: "plan_card[title]",
+          label: t("recording_studio.stripe.admin.products.display_title"),
+          value: @product.card_title,
+          placeholder: @product.name,
+          help_text: t("recording_studio.stripe.admin.products.display_title_help")
+        ) %>
+        <%= render FlatPack::TextInput::Component.new(
           name: "plan_card[subtitle]",
           label: t("recording_studio.stripe.admin.common.subtitle"),
           value: @product.card_subtitle,

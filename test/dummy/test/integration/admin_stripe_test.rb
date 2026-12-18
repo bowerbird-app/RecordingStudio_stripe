@@ -391,6 +391,9 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     get RecordingStudioStripe.configuration.mount_path + "/admin/products/#{starter.id}/edit"
 
     assert_response :success
+    assert_select "input[name='plan_card[title]'][placeholder='Starter']"
+    assert_includes response.body, "Display title"
+    assert_includes response.body, "Optional. Leave blank to use the Stripe product name."
     assert_select "input[name='plan_card[subtitle]'][value='For a quiet start']"
     assert_includes response.body, "Shows under the name on the pricing card."
     assert_includes response.body, "Edit Starter"
@@ -416,6 +419,7 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
       paywall_names: %w[export_csv],
       limits: { press_kits: 5 },
       plan_card: {
+        title: "  Quiet start  ",
         subtitle: "",
         hide: [ "meter:api_calls" ],
         extras: {
@@ -428,6 +432,8 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Starter is saved."
     assert_equal %w[export_csv], starter.reload.paywalls.order(:name).pluck(:name)
     assert_equal 5, starter.limit_quantity("press_kits")
+    assert_equal "Quiet start", starter.card_title
+    assert_equal "Quiet start", starter.display_title
     assert_nil starter.card_subtitle
     assert_equal [ "meter:api_calls" ], starter.plan_card_settings["hide"]
     assert_equal "A human answers when you ring", starter.plan_card_settings["extras"].first["text"]

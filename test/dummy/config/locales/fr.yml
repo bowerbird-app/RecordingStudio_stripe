@@ -296,6 +296,8 @@ fr:
           kind_pack: Pack extra
           this_plan: Cette offre
           what_they_get: Ce qu’ils ont
+          display_title: Titre affiché
+          display_title_help: Facultatif. Laissez vide pour utiliser le nom du produit Stripe.
           subtitle_placeholder: Pour les petites équipes
           subtitle_help: S’affiche sous le nom sur la carte tarifaire.
           name_placeholder: Pro

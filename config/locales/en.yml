@@ -270,6 +270,8 @@ en:
           kind_pack: Extra pack
           this_plan: This plan
           what_they_get: What they get
+          display_title: Display title
+          display_title_help: Optional. Leave blank to use the Stripe product name.
           subtitle_placeholder: For small teams
           subtitle_help: Shows under the name on the pricing card.
           name_placeholder: Pro

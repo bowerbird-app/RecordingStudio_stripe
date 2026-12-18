@@ -100,6 +100,8 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     assert_equal "studio", product.subscription_type
     refute product.listed?
     assert_equal 4, product.limit_quantity("press_kits")
+    assert_equal "Remote team", product.card_title
+    assert_equal "Remote team", product.display_title
     assert_equal "For the remote team", product.card_subtitle
     assert_equal %w[generate_image], product.paywalls.pluck(:name)
     assert_equal 14, product.trial.days
@@ -196,6 +198,9 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Change"
     assert_includes response.body, "Show on plans page"
     assert_includes response.body, "What they get"
+    assert_includes response.body, "Display title"
+    assert_includes response.body, "Optional. Leave blank to use the Stripe product name."
+    assert_select "input[name='plan_card[title]'][placeholder='Remote Pro']"
     refute_includes response.body, "This plan"
     assert_select "h2", text: "Remote Pro", count: 0
     assert_select "input[type=hidden][name=stripe_id][value=?]", plan.id
@@ -212,6 +217,7 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "$10 one-time"
     assert_includes response.body, "Change"
     refute_includes response.body, "This plan"
+    refute_includes response.body, "Display title"
     refute_includes response.body, "Show on plans page"
     refute_includes response.body, "What they get"
     refute_includes response.body, "Subtitle"
@@ -259,7 +265,7 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     )
     post "#{mount}/admin/products", params: link_params(remote.id, listed: "1")
     product = RecordingStudioStripe::Product.find_by!(stripe_id: remote.id)
-    product.assign_plan_card("subtitle" => "Stay local")
+    product.assign_plan_card("title" => "Remote team", "subtitle" => "Stay local")
     product.save!
 
     client.v1.products.update(remote.id, name: "Remote Pro Plus", metadata: { "keep" => "yes", "kind" => "plan", "subscription_type" => "studio" })
@@ -277,6 +283,7 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     assert_redirected_to %r{/admin/screens/products}
     product.reload
     assert_equal "Remote Pro Plus", product.name
+    assert_equal "Remote team", product.display_title
     assert product.listed?
     assert_equal "Stay local", product.card_subtitle
     assert_equal %w[generate_image], product.paywalls.pluck(:name)
@@ -335,7 +342,19 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     )
     quartz.assign_paywalls(%w[generate_image])
     quartz.assign_limits("press_kits" => 8)
+    quartz.assign_plan_card("title" => "Quartz Public")
     quartz.save!
+    assert_equal "Quartz Public", quartz.display_title
+
+    get "/plans"
+
+    assert_response :success
+    assert_includes response.body, "Quartz Public"
+    refute_includes response.body, "Quartz Plan"
+
+    quartz.assign_plan_card("title" => " ")
+    quartz.save!
+    assert_equal "Quartz Plan", quartz.reload.display_title
 
     get "/plans"
 
@@ -458,7 +477,7 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
       active: true,
       listed: false,
       subscription_type: "studio",
-      metadata: { "plan_card" => { "subtitle" => "Keep me" }, "kind" => "plan", "subscription_type" => "studio" }
+      metadata: { "plan_card" => { "title" => "Replay public", "subtitle" => "Keep me" }, "kind" => "plan", "subscription_type" => "studio" }
     )
     product.assign_paywalls(%w[generate_image])
     payload = {
@@ -482,6 +501,7 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     assert_equal 1, RecordingStudioStripe::Product.where(stripe_id: "prod_replay").count
     product.reload
     assert_equal "Replay renamed", product.name
+    assert_equal "Replay public", product.display_title
     refute product.listed?
     assert_equal "Keep me", product.card_subtitle
     assert_equal %w[generate_image], product.paywalls.pluck(:name)
@@ -523,7 +543,7 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
       limits: { press_kits: 4 },
       trial_days: "14",
       trial_unit_amount: "100",
-      plan_card: { subtitle: "For the remote team" }
+      plan_card: { title: "  Remote team  ", subtitle: "For the remote team" }
     }
     params[:listed] = listed if listed
     params[:kind] = kind if kind

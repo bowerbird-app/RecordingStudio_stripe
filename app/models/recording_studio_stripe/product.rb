@@ -82,6 +82,14 @@ module RecordingStudioStripe
       raw.stringify_keys
     end
 
+    def card_title
+      plan_card_settings["title"].presence
+    end
+
+    def display_title
+      card_title || name
+    end
+
     def card_subtitle
       plan_card_settings["subtitle"].presence
     end

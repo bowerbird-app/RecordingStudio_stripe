@@ -9,7 +9,7 @@ module RecordingStudioStripe
     end
 
     def plan_name
-      @subscription.price&.product&.name || Copy.t("plans.current_plan")
+      @subscription.price&.product&.display_title || Copy.t("plans.current_plan")
     end
 
     def price_text
@@ -101,7 +101,7 @@ module RecordingStudioStripe
     end
 
     def scheduled_name
-      @subscription.scheduled_price.product.name
+      @subscription.scheduled_price.product.display_title
     end
 
     def subscription_type

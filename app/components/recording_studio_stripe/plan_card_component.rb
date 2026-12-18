@@ -52,7 +52,7 @@ module RecordingStudioStripe
 
     def page_title
       render FlatPack::PageTitle::Component.new(
-        title: @product.name,
+        title: @product.display_title,
         subtitle: title_subtitle,
         variant: :h3,
         class: "mb-0 pb-0"

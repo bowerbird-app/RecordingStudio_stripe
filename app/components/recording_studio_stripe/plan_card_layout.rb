@@ -5,7 +5,7 @@ module RecordingStudioStripe
     private
 
     def name_heading
-      helpers.tag.h3(@product.name, class: slot(:name))
+      helpers.tag.h3(@product.display_title, class: slot(:name))
     end
 
     def name_row

@@ -3,7 +3,11 @@
 require "test_helper"
 
 class PlanChangeTest < Minitest::Test
-  ProductStub = Struct.new(:name, :id, keyword_init: true)
+  ProductStub = Struct.new(:name, :id, keyword_init: true) do
+    def display_title
+      name
+    end
+  end
   PriceStub = Struct.new(:id, :product, :product_id, :interval, :unit_amount, :metadata, :formatted_amount,
                          keyword_init: true) do
     def monthly?

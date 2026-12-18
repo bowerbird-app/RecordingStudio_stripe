@@ -63,6 +63,13 @@
       <% if @stripe_choice[:kind] == "plan" %>
         <div class="flex flex-col gap-4">
           <%= render FlatPack::TextInput::Component.new(
+            name: "plan_card[title]",
+            label: t("recording_studio.stripe.admin.products.display_title"),
+            value: params.dig(:plan_card, :title),
+            placeholder: @stripe_choice[:name],
+            help_text: t("recording_studio.stripe.admin.products.display_title_help")
+          ) %>
+          <%= render FlatPack::TextInput::Component.new(
             name: "plan_card[subtitle]",
             label: t("recording_studio.stripe.admin.common.subtitle"),
             value: params.dig(:plan_card, :subtitle),

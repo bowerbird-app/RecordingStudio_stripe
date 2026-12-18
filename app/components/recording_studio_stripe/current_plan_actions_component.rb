@@ -65,7 +65,7 @@ module RecordingStudioStripe
     end
 
     def stay_label
-      name = @subscription.price&.product&.name
+      name = @subscription.price&.product&.display_title
       name.present? ? Copy.t("billing.stay_on_named", name: name) : Copy.t("billing.stay_on_this")
     end
 

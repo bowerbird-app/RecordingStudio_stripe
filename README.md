@@ -280,7 +280,7 @@ tokens = account.billing.line(:studio).meter(:ai_tokens)
 tokens.spend(1) if tokens.available?(1)
 ```
 
-Omit `subscription_type` and the gem uses a matching plan group name if one exists, otherwise the first group. Do not give a limit the same name as a plan group unless they are meant to share it. Dummy Starter includes 3 press kits, Pro includes 10, and Team includes 25. Plan cards list those caps, included usage, and ticked paywalls. Hide, reorder, or add a display-only line on the Product with `plan_card` metadata. That hash stays local. `subtitle` in that hash sits under the plan name. Staff edit it next to the name. The rest of the card controls sit under Pricing card. `product.card_subtitle` reads the line.
+Omit `subscription_type` and the gem uses a matching plan group name if one exists, otherwise the first group. Do not give a limit the same name as a plan group unless they are meant to share it. Dummy Starter includes 3 press kits, Pro includes 10, and Team includes 25. Plan cards list those caps, included usage, and ticked paywalls. Hide, reorder, or add a display-only line on the Product with `plan_card` metadata. That hash stays local. `title` is an optional customer-facing name. Blank uses the Stripe product name. `product.display_title` reads it. `subtitle` sits under that name. Staff edit both next to the Stripe name. The rest of the card controls sit under Pricing card. `product.card_subtitle` reads the line.
 
 A plan can offer a trial. Set Trial days and Trial amount in cents on the Product in Admin, or call `AssignTrial`:
 
@@ -471,7 +471,7 @@ fr:
         title: "Tarifs"
 ```
 
-Do not translate Stripe catalog data: Product names, Price amounts, staff-written card subtitles, `plan_line` templates, paywall labels, and extra card lines stay as stored. Buttons, titles, flashes, empty states, and other chrome follow I18n.
+Do not translate Stripe catalog data: Product names, Price amounts, staff-written display titles and card subtitles, `plan_line` templates, paywall labels, and extra card lines stay as stored. Buttons, titles, flashes, empty states, and other chrome follow I18n.
 
 `PlansComponent` and `UsageComponent` still take `title:` and `subtitle:`. A passed string (including `nil`) wins over the translation. Leave those props unset to follow the locale.
 

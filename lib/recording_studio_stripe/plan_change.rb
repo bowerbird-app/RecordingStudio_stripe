@@ -40,7 +40,7 @@ module RecordingStudioStripe
     end
 
     def to_name
-      @to_price.product.name
+      @to_price.product.display_title
     end
 
     def title

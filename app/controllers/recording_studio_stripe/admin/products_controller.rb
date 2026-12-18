@@ -130,11 +130,12 @@ module RecordingStudioStripe
       def product_plan_card
         return unless params[:plan_card]
 
-        raw = params.require(:plan_card).permit(:order, :subtitle, hide: [], extras: %i[key text icon])
+        raw = params.require(:plan_card).permit(:order, :title, :subtitle, hide: [], extras: %i[key text icon])
         {
           "hide" => Array(raw[:hide]).reject(&:blank?),
           "order" => plan_card_order(raw[:order]),
           "extras" => plan_card_extras(raw[:extras]),
+          "title" => raw[:title],
           "subtitle" => raw[:subtitle]
         }
       end

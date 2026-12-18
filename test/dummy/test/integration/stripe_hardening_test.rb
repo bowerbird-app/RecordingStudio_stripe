@@ -229,7 +229,7 @@ class StripeHardeningTest < ActionDispatch::IntegrationTest
       metadata: {
         "kind" => "plan",
         "subscription_type" => "studio",
-        "plan_card" => { "subtitle" => "Keep me" },
+        "plan_card" => { "title" => "Public name", "subtitle" => "Keep me" },
         "trial_days" => "14"
       }
     )
@@ -251,6 +251,7 @@ class StripeHardeningTest < ActionDispatch::IntegrationTest
     assert_response :success
     product.reload
     assert_equal "Webhook Plan", product.name
+    assert_equal "Public name", product.display_title
     refute product.listed?
     assert_equal "Keep me", product.card_subtitle
     assert_equal "14", product.metadata["trial_days"]

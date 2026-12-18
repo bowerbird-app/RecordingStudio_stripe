@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sync from Stripe on a linked Product (`POST /billing/admin/products/:id/sync`)
 - `listed` on Products. Public is active and listed. Hidden is active and unlisted. Retired is archived in Stripe
 - `CreditRates.rate_for` for a price whose Product is archived
+- Optional display title on a plan (`plan_card["title"]`). Customer-facing plan titles use it. Blank falls back to the Stripe product name. Sync and product webhooks keep it
 
 ### Changed
 - With Stripe connected, Admin no longer creates Products or Prices. Local mode still does. `CreateProduct` and `CreatePrice` stay available to callers
