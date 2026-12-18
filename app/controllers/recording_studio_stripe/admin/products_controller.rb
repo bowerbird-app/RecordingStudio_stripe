@@ -3,11 +3,15 @@
 module RecordingStudioStripe
   module Admin
     class ProductsController < BaseController
-      helper_method :linking_stripe?, :stripe_product_options, :link_form_data
+      include LinkForm
+
+      helper_method :linking_stripe?, :stripe_product_options
 
       def new
         prepare_form
-        load_stripe_products if linking_stripe?
+        return unless linking_stripe?
+
+        params[:stripe_id].present? ? assign_link_choice : load_stripe_products
       end
 
       def create
@@ -20,7 +24,7 @@ module RecordingStudioStripe
       rescue AlreadyLinked, InvalidPrice, ActiveRecord::RecordInvalid, Stripe::StripeError => e
         flash.now[:alert] = e.message
         prepare_form
-        load_stripe_products if linking_stripe?
+        remember_link_choice if linking_stripe?
         render :new, status: :unprocessable_entity
       end
 
@@ -66,15 +70,6 @@ module RecordingStudioStripe
 
       def stripe_product_options
         Array(@stripe_products).map { |product| [product[:label], product[:stripe_id]] }
-      end
-
-      def link_form_data
-        kinds = Array(@stripe_products).to_h { |product| [product[:stripe_id], product[:kind]] }
-        {
-          controller: "recording-studio-stripe--catalog-kind",
-          action: "change->recording-studio-stripe--catalog-kind#refresh",
-          "recording-studio-stripe--catalog-kind-kinds-value": kinds.to_json
-        }
       end
 
       def prepare_form

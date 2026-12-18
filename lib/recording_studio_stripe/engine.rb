@@ -51,10 +51,6 @@ module RecordingStudioStripe
       end
     end
 
-    initializer "recording_studio_stripe.assets" do |app|
-      app.config.assets.paths << root.join("app/javascript") if app.config.respond_to?(:assets)
-    end
-
     initializer "recording_studio_stripe.before_initialize", before: "recording_studio_stripe.load_config" do |_app|
       RecordingStudioStripe.configuration.hooks.run(:before_initialize, self)
     end

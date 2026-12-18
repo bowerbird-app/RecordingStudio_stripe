@@ -20,6 +20,10 @@ module RecordingStudioStripe
       new.kind_for(stripe_product_id, metadata: metadata)
     end
 
+    def self.link_choice(stripe_id, unlinked: true)
+      new.link_choice(stripe_id, unlinked: unlinked)
+    end
+
     def unlinked_active_products
       linked = Product.pluck(:stripe_id)
       each_item(products_list).filter_map do |stripe_product|
@@ -31,10 +35,28 @@ module RecordingStudioStripe
 
         prices = active_prices(stripe_id)
         kind = kind_from(prices, stripe_get(stripe_product, :metadata))
-        summary = prices.filter_map { |stripe_price| summarize_price(stripe_price) }.join(", ")
-        label = [name, summary.presence, kind_name(kind)].compact.join(", ")
-        { label: label, stripe_id: stripe_id, kind: kind }
+        { label: option_label(name, kind, prices.size), stripe_id: stripe_id, kind: kind }
       end
+    end
+
+    def link_choice(stripe_id, unlinked: true)
+      stripe_id = stripe_id.to_s
+      return if stripe_id.blank?
+      return if unlinked && Product.exists?(stripe_id: stripe_id)
+
+      stripe_product = Client.current.v1.products.retrieve(stripe_id)
+      name = stripe_get(stripe_product, :name).to_s
+      return if name.blank? || stripe_get(stripe_product, :active) == false
+
+      prices = active_prices(stripe_id)
+      kind = kind_from(prices, stripe_get(stripe_product, :metadata))
+      {
+        stripe_id: stripe_id,
+        name: name,
+        kind: kind,
+        kind_name: kind_name(kind),
+        price_labels: prices.filter_map { |stripe_price| summarize_price(stripe_price) }
+      }
     end
 
     def kind_for(stripe_product_id, metadata: nil)
@@ -82,6 +104,15 @@ module RecordingStudioStripe
       else
         Copy.t("admin.products.kind_plan", default: "Plan")
       end
+    end
+
+    def option_label(name, kind, count)
+      Copy.t(
+        "admin.products.option_label",
+        name: name,
+        kind: kind_name(kind),
+        prices: Copy.t("admin.products.price_count", count: count)
+      )
     end
 
     def summarize_price(stripe_price)

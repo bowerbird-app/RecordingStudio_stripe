@@ -219,9 +219,7 @@ class RecordingStudioStripeTest < Minitest::Test
 
     assert_includes importmap, "@hotwired/turbo-rails"
     assert_includes importmap, "controllers/recording_studio_admin"
-    assert_includes importmap, "controllers/recording_studio_stripe"
-    engine = File.read(File.expand_path("../lib/recording_studio_stripe/engine.rb", __dir__))
-    assert_includes engine, 'root.join("app/javascript")'
+    refute_includes importmap, "controllers/recording_studio_stripe"
   end
 
   def test_dummy_tailwind_scans_engine_components

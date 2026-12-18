@@ -273,6 +273,12 @@ fr:
           link_empty_title: Rien à lier
           link_empty_description: Chaque produit Stripe actif est déjà lié, ou Stripe n’a aucun produit actif.
           stripe_product_label: Produit Stripe
+          option_label: "%{name} — %{kind} (%{prices})"
+          price_count:
+            one: "%{count} tarif"
+            other: "%{count} tarifs"
+          continue: Continuer
+          no_prices: Aucun tarif à importer
           link_submit: Lier
           listed_label: Afficher sur la page des offres
           sync: Synchroniser depuis Stripe

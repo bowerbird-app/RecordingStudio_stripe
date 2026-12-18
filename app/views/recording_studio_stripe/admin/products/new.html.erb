@@ -4,56 +4,47 @@
 <% flat_pack_page_nav(
   round: true,
   style: :default,
-  back_href: admin_screen_url("products"),
-  back_tooltip: t("recording_studio.stripe.admin.nav.products")
+  back_href: linking && @stripe_choice ? recording_studio_stripe.new_admin_product_path : admin_screen_url("products"),
+  back_tooltip: linking && @stripe_choice ? t("recording_studio.stripe.admin.products.stripe_product_label") : t("recording_studio.stripe.admin.nav.products")
 ) %>
 
 <div class="flex w-full flex-col gap-6">
-  <% if linking && @stripe_products.blank? %>
+  <% if linking && @stripe_choice.nil? && @stripe_products.blank? %>
     <%= render FlatPack::EmptyState::Component.new(
       title: t("recording_studio.stripe.admin.products.link_empty_title"),
       description: t("recording_studio.stripe.admin.products.link_empty_description"),
       icon: :cube
     ) %>
-  <% else %>
-    <%= form_with url: recording_studio_stripe.admin_products_path, method: :post, local: true, class: "flex max-w-xl flex-col gap-6", data: link_form_data do %>
-      <% if linking %>
-        <%= render FlatPack::Select::Component.new(
-          name: "stripe_id",
-          label: t("recording_studio.stripe.admin.products.stripe_product_label"),
-          required: true,
-          value: params[:stripe_id],
-          options: stripe_product_options
-        ) %>
-      <% else %>
-        <%= render FlatPack::Select::Component.new(
-          name: "kind",
-          label: t("recording_studio.stripe.admin.products.kind_label"),
-          required: true,
-          value: @kind,
-          options: [
-            [t("recording_studio.stripe.admin.products.kind_plan"), "plan"],
-            [t("recording_studio.stripe.admin.products.kind_pack"), "allowance"]
-          ]
+  <% elsif linking && @stripe_choice.nil? %>
+    <%= form_with url: recording_studio_stripe.new_admin_product_path, method: :get, local: true, authenticity_token: false, class: "flex max-w-xl flex-col gap-6" do %>
+      <%= render FlatPack::Select::Component.new(
+        name: "stripe_id",
+        label: t("recording_studio.stripe.admin.products.stripe_product_label"),
+        required: true,
+        options: stripe_product_options
+      ) %>
+      <% if catalogue_writes_allowed? %>
+        <%= render FlatPack::Button::Component.new(
+          text: t("recording_studio.stripe.admin.products.continue"),
+          style: :primary,
+          size: :md,
+          type: "submit"
         ) %>
       <% end %>
+    <% end %>
+  <% elsif linking %>
+    <%= render FlatPack::SectionTitle::Component.new(title: @stripe_choice[:name], class: "my-0") %>
+    <%= render FlatPack::List::Component.new(layout: :key_value, key_width: "8rem", style: :plain, spacing: :dense) do %>
+      <%= render FlatPack::List::Item.new(key: @stripe_choice[:kind_name]) do %>
+        <%= @stripe_choice[:price_labels].presence&.join(", ") || t("recording_studio.stripe.admin.products.no_prices") %>
+      <% end %>
+    <% end %>
 
-      <% unless linking %>
+    <%= form_with url: recording_studio_stripe.admin_products_path, method: :post, local: true, class: "flex max-w-xl flex-col gap-6" do %>
+      <%= hidden_field_tag :stripe_id, @stripe_choice[:stripe_id] %>
+      <% if @stripe_choice[:kind] == "plan" %>
         <%= render FlatPack::SectionTitle::Component.new(title: t("recording_studio.stripe.admin.products.this_plan"), class: "my-0") %>
-      <% end %>
-      <div class="flex flex-col gap-4">
-        <% unless linking %>
-          <%= render FlatPack::TextInput::Component.new(
-            name: "name",
-            label: t("recording_studio.stripe.admin.common.name"),
-            required: true,
-            placeholder: t("recording_studio.stripe.admin.products.name_placeholder")
-          ) %>
-        <% end %>
-        <div data-recording-studio-stripe--catalog-kind-target="planFields" class="flex flex-col gap-4">
-          <% if linking %>
-            <%= render FlatPack::SectionTitle::Component.new(title: t("recording_studio.stripe.admin.products.this_plan"), class: "my-0") %>
-          <% end %>
+        <div class="flex flex-col gap-4">
           <%= render FlatPack::TextInput::Component.new(
             name: "plan_card[subtitle]",
             label: t("recording_studio.stripe.admin.common.subtitle"),
@@ -72,16 +63,6 @@
           <% end %>
           <%= render "listed" %>
         </div>
-        <% unless linking %>
-          <%= render FlatPack::TextInput::Component.new(
-            name: "description",
-            label: t("recording_studio.stripe.admin.common.description"),
-            placeholder: t("recording_studio.stripe.admin.products.description_placeholder")
-          ) %>
-        <% end %>
-      </div>
-
-      <div data-recording-studio-stripe--catalog-kind-target="planFields" class="flex flex-col gap-6">
         <%= render FlatPack::SectionTitle::Component.new(title: t("recording_studio.stripe.admin.products.what_they_get"), class: "my-0") %>
         <div class="flex flex-col gap-4">
           <%= render "paywalls" %>
@@ -89,10 +70,75 @@
         </div>
         <%= render "trial" %>
         <%= render "plan_card" %>
-      </div>
+      <% end %>
       <% if catalogue_writes_allowed? %>
         <%= render FlatPack::Button::Component.new(
-          text: t(linking ? "recording_studio.stripe.admin.products.link_submit" : "recording_studio.stripe.admin.common.create"),
+          text: t("recording_studio.stripe.admin.products.link_submit"),
+          style: :primary,
+          size: :md,
+          type: "submit"
+        ) %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= form_with url: recording_studio_stripe.admin_products_path, method: :post, local: true, class: "flex max-w-xl flex-col gap-6" do %>
+      <%= render FlatPack::Select::Component.new(
+        name: "kind",
+        label: t("recording_studio.stripe.admin.products.kind_label"),
+        required: true,
+        value: @kind,
+        options: [
+          [t("recording_studio.stripe.admin.products.kind_plan"), "plan"],
+          [t("recording_studio.stripe.admin.products.kind_pack"), "allowance"]
+        ]
+      ) %>
+
+      <%= render FlatPack::SectionTitle::Component.new(title: t("recording_studio.stripe.admin.products.this_plan"), class: "my-0") %>
+      <div class="flex flex-col gap-4">
+        <%= render FlatPack::TextInput::Component.new(
+          name: "name",
+          label: t("recording_studio.stripe.admin.common.name"),
+          required: true,
+          placeholder: t("recording_studio.stripe.admin.products.name_placeholder")
+        ) %>
+        <% if @kind != "allowance" %>
+          <%= render FlatPack::TextInput::Component.new(
+            name: "plan_card[subtitle]",
+            label: t("recording_studio.stripe.admin.common.subtitle"),
+            value: params.dig(:plan_card, :subtitle),
+            placeholder: t("recording_studio.stripe.admin.products.subtitle_placeholder"),
+            help_text: t("recording_studio.stripe.admin.products.subtitle_help")
+          ) %>
+        <% end %>
+        <% if RecordingStudioStripe::SubscriptionTypes.configured? %>
+          <%= render FlatPack::Select::Component.new(
+            name: "subscription_type",
+            label: t("recording_studio.stripe.admin.common.group"),
+            required: true,
+            value: params[:subscription_type].presence || RecordingStudioStripe::SubscriptionTypes.keys.first,
+            options: RecordingStudioStripe::SubscriptionTypes.select_options
+          ) %>
+        <% end %>
+        <%= render FlatPack::TextInput::Component.new(
+          name: "description",
+          label: t("recording_studio.stripe.admin.common.description"),
+          placeholder: t("recording_studio.stripe.admin.products.description_placeholder")
+        ) %>
+        <%= render "listed" %>
+      </div>
+
+      <% if @kind != "allowance" %>
+        <%= render FlatPack::SectionTitle::Component.new(title: t("recording_studio.stripe.admin.products.what_they_get"), class: "my-0") %>
+        <div class="flex flex-col gap-4">
+          <%= render "paywalls" %>
+          <%= render "limits" %>
+        </div>
+        <%= render "trial" %>
+        <%= render "plan_card" %>
+      <% end %>
+      <% if catalogue_writes_allowed? %>
+        <%= render FlatPack::Button::Component.new(
+          text: t("recording_studio.stripe.admin.common.create"),
           style: :primary,
           size: :md,
           type: "submit"

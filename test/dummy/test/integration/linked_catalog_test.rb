@@ -43,9 +43,9 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "New plan"
     assert_includes response.body, "Show on plans page"
     assert_includes response.body, "Plan or extra pack"
-    assert_includes response.body, 'data-controller="recording-studio-stripe--catalog-kind"'
     assert_select "select[name=kind]"
     assert_select "button", text: "Create"
+    refute_includes response.body, "catalog-kind"
   end
 
   test "linking imports prices, writes metadata, and refuses a second link" do
@@ -81,11 +81,12 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Link a Stripe product"
-    assert_includes response.body, "Remote Pro, $29/month, Plan"
-    assert_includes response.body, "Other Remote, $9/month, Plan"
-    assert_includes response.body, "Show on plans page"
-    assert_includes response.body, 'data-controller="recording-studio-stripe--catalog-kind"'
-    assert_includes response.body, "data-recording-studio-stripe--catalog-kind-target=\"planFields\""
+    assert_includes response.body, "Remote Pro — Plan (1 price)"
+    assert_includes response.body, "Other Remote — Plan (1 price)"
+    assert_select "form[method=get]"
+    assert_select "button", text: "Continue"
+    refute_includes response.body, "Show on plans page"
+    refute_includes response.body, "$29/month"
     refute_includes response.body, "Plan or extra pack"
     assert_select "select[name=kind]", count: 0
 
@@ -117,8 +118,8 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
 
     get "#{mount}/admin/products/new"
 
-    assert_includes response.body, "Other Remote"
-    refute_includes response.body, "Remote Pro, $29/month"
+    assert_includes response.body, "Other Remote — Plan (1 price)"
+    refute_includes response.body, "Remote Pro — Plan"
 
     assert_no_difference -> { RecordingStudioStripe::Product.count } do
       post "#{mount}/admin/products", params: link_params(remote.id)
@@ -126,6 +127,8 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_includes response.body, "That Stripe product is already linked."
+    assert_includes response.body, "Remote Pro"
+    assert_select "input[type=hidden][name=stripe_id][value=?]", remote.id
     assert_raises(RecordingStudioStripe::AlreadyLinked) do
       RecordingStudioStripe::LinkProduct.call(stripe_id: remote.id, kind: "plan", subscription_type: "studio")
     end
@@ -155,15 +158,13 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
 
     get "#{mount}/admin/products/new"
 
-    assert_includes response.body, "Token Pack, $10, Extra pack"
-    assert_includes response.body, "Recurring, $29/month, Plan"
-    form = css_select("form[data-controller='recording-studio-stripe--catalog-kind']").first
-    kinds = JSON.parse(form["data-recording-studio-stripe--catalog-kind-kinds-value"])
-    assert_equal "allowance", kinds[pack.id]
-    assert_equal "plan", kinds[recurring.id]
-    assert_equal "plan", kinds[with_fee.id]
-    assert_equal "allowance", kinds[stored_pack.id]
-    assert_equal "plan", kinds[blank.id]
+    assert_includes response.body, "Token Pack — Extra pack (1 price)"
+    assert_includes response.body, "Recurring — Plan (1 price)"
+    assert_includes response.body, "With Fee — Plan (2 prices)"
+    assert_includes response.body, "Stored Pack — Extra pack (0 prices)"
+    assert_includes response.body, "Blank — Plan (0 prices)"
+    refute_includes response.body, "$29/month"
+    refute_includes response.body, "$10"
 
     assert_equal "plan", linked_kind(recurring.id)
     assert_equal "plan", linked_kind(with_fee.id)
@@ -171,6 +172,70 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     assert_equal "allowance", linked_kind(stored_pack.id)
     assert_equal "plan", linked_kind(blank.id)
     assert_equal "allowance", linked_kind(chosen.id, kind: "allowance")
+  end
+
+  test "link form steps through the product then the plan fields" do
+    switch_to_root!(@admin_recording)
+    client = use_stripe_client
+    plan = client.v1.products.create(name: "Remote Pro", metadata: {})
+    client.v1.prices.create(product: plan.id, unit_amount: 2_900, currency: "usd", recurring: { interval: "month" })
+    client.v1.prices.create(product: plan.id, unit_amount: 100, currency: "usd")
+    pack = client.v1.products.create(name: "Token Pack", metadata: {})
+    client.v1.prices.create(product: pack.id, unit_amount: 1_000, currency: "usd")
+    archived = client.v1.products.create(name: "Old Pro", active: false, metadata: {})
+
+    get "#{mount}/admin/products/new", params: { stripe_id: plan.id }
+
+    assert_response :success
+    assert_includes response.body, "Remote Pro"
+    assert_includes response.body, "Plan"
+    assert_includes response.body, "$29/month"
+    assert_includes response.body, "$1"
+    assert_includes response.body, "Show on plans page"
+    assert_includes response.body, "What they get"
+    assert_select "input[type=hidden][name=stripe_id][value=?]", plan.id
+    assert_select "a[href=?]", "#{mount}/admin/products/new"
+    assert_select "select[name=stripe_id]", count: 0
+    assert_select "button", text: "Link"
+
+    get "#{mount}/admin/products/new", params: { stripe_id: pack.id }
+
+    assert_response :success
+    assert_includes response.body, "Token Pack"
+    assert_includes response.body, "Extra pack"
+    assert_includes response.body, "$10"
+    refute_includes response.body, "Show on plans page"
+    refute_includes response.body, "What they get"
+    refute_includes response.body, "Subtitle"
+    assert_select "button", text: "Link"
+
+    get "#{mount}/admin/products/new", params: { stripe_id: "prod_missing" }
+
+    assert_redirected_to "#{mount}/admin/products/new"
+    follow_redirect!
+    assert_includes response.body, "That Stripe product was not found."
+    assert_select "select[name=stripe_id]"
+
+    get "#{mount}/admin/products/new", params: { stripe_id: archived.id }
+
+    assert_redirected_to "#{mount}/admin/products/new"
+
+    RecordingStudioStripe::LinkProduct.call(stripe_id: plan.id, subscription_type: "studio")
+    get "#{mount}/admin/products/new", params: { stripe_id: plan.id }
+
+    assert_redirected_to "#{mount}/admin/products/new"
+    follow_redirect!
+    assert_includes response.body, "That Stripe product is already linked."
+
+    later = client.v1.products.create(name: "Later Pro", metadata: {})
+    client.v1.prices.create(product: later.id, unit_amount: 2_900, currency: "usd", recurring: { interval: "month" })
+    post "#{mount}/admin/products", params: { stripe_id: later.id, subscription_type: "nope" }
+
+    assert_response :unprocessable_entity
+    assert_includes response.body, "Unknown plan group"
+    assert_includes response.body, "Later Pro"
+    assert_includes response.body, "Show on plans page"
+    assert_select "input[type=hidden][name=stripe_id][value=?]", later.id
   end
 
   test "sync refreshes stripe fields and keeps local settings" do

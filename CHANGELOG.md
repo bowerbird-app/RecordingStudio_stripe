@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.35.0] - 2026-12-18
 
 ### Added
-- Admin links an existing Stripe Product when Stripe is connected. Kind comes from the Product's active Prices: a recurring Price is a plan (a one-time trial fee on that Product stays a plan), and one-time Prices only are an extra pack. With no active Prices, metadata `kind` is used when it is `plan` or `allowance`, otherwise the link is a plan. The link form sets plan group, paywalls, limits, trial, the pricing card, and whether the plan shows on `/plans`. Those fields hide for an extra pack. Linking imports that Product's Prices and merges `kind`, `subscription_type`, `limit_*`, and `trial_*` into the Stripe Product metadata
+- Admin links an existing Stripe Product when Stripe is connected. Kind comes from the Product's active Prices: a recurring Price is a plan (a one-time trial fee on that Product stays a plan), and one-time Prices only are an extra pack. With no active Prices, metadata `kind` is used when it is `plan` or `allowance`, otherwise the link is a plan. The link form picks the Product first (the option shows the name, the kind, and the active Price count), then sets plan group, paywalls, limits, trial, the pricing card, and whether the plan shows on `/plans`. An extra pack skips those fields. Linking imports that Product's Prices and merges `kind`, `subscription_type`, `limit_*`, and `trial_*` into the Stripe Product metadata
 - Sync from Stripe on a linked Product (`POST /billing/admin/products/:id/sync`)
 - `listed` on Products. Public is active and listed. Hidden is active and unlisted. Retired is archived in Stripe
 - `CreditRates.rate_for` for a price whose Product is archived
