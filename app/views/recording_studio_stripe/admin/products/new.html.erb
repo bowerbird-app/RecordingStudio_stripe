@@ -1,6 +1,8 @@
 <% linking = linking_stripe? %>
-<% content_for :title, t(linking ? "recording_studio.stripe.admin.products.link_title" : "recording_studio.stripe.admin.products.new_title") %>
-<% content_for :subtitle, t(linking ? "recording_studio.stripe.admin.products.link_subtitle" : "recording_studio.stripe.admin.products.new_subtitle") %>
+<% choice = linking ? @stripe_choice : nil %>
+<% pack = choice && choice[:kind] == "allowance" %>
+<% content_for :title, choice ? t(pack ? "recording_studio.stripe.admin.products.confirm_title" : "recording_studio.stripe.admin.products.configure_title", name: choice[:name]) : t(linking ? "recording_studio.stripe.admin.products.link_title" : "recording_studio.stripe.admin.products.new_title") %>
+<% content_for :subtitle, choice ? t(pack ? "recording_studio.stripe.admin.products.confirm_subtitle" : "recording_studio.stripe.admin.products.configure_subtitle") : t(linking ? "recording_studio.stripe.admin.products.link_subtitle" : "recording_studio.stripe.admin.products.new_subtitle") %>
 <% flat_pack_page_nav(
   round: true,
   style: :default,
@@ -33,17 +35,32 @@
       <% end %>
     <% end %>
   <% elsif linking %>
-    <%= render FlatPack::SectionTitle::Component.new(title: @stripe_choice[:name], class: "my-0") %>
-    <%= render FlatPack::List::Component.new(layout: :key_value, key_width: "8rem", style: :plain, spacing: :dense) do %>
-      <%= render FlatPack::List::Item.new(key: @stripe_choice[:kind_name]) do %>
-        <%= @stripe_choice[:price_labels].presence&.join(", ") || t("recording_studio.stripe.admin.products.no_prices") %>
+    <%= render FlatPack::Card::Component.new(background: :default, border: :default, shadow: :none, class: "max-w-xl") do |card| %>
+      <% card.body do %>
+        <div class="flex items-center justify-between gap-3">
+          <%= render FlatPack::Badge::Component.new(text: @stripe_choice[:kind_name], style: :info, size: :sm) %>
+          <%= render FlatPack::Link::Component.new(href: recording_studio_stripe.new_admin_product_path) do %>
+            <%= t("recording_studio.stripe.admin.products.change") %>
+          <% end %>
+        </div>
+        <% if @stripe_choice[:description].present? %>
+          <%= render FlatPack::Text::Component.new(text: @stripe_choice[:description], style: :muted, class: "mt-3") %>
+        <% end %>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <% if @stripe_choice[:price_labels].blank? %>
+            <%= render FlatPack::Text::Component.new(text: t("recording_studio.stripe.admin.products.no_prices"), style: :muted, size: :sm) %>
+          <% else %>
+            <% @stripe_choice[:price_labels].each do |label| %>
+              <%= render FlatPack::Badge::Component.new(text: label, style: :default, size: :sm) %>
+            <% end %>
+          <% end %>
+        </div>
       <% end %>
     <% end %>
 
     <%= form_with url: recording_studio_stripe.admin_products_path, method: :post, local: true, class: "flex max-w-xl flex-col gap-6" do %>
       <%= hidden_field_tag :stripe_id, @stripe_choice[:stripe_id] %>
       <% if @stripe_choice[:kind] == "plan" %>
-        <%= render FlatPack::SectionTitle::Component.new(title: t("recording_studio.stripe.admin.products.this_plan"), class: "my-0") %>
         <div class="flex flex-col gap-4">
           <%= render FlatPack::TextInput::Component.new(
             name: "plan_card[subtitle]",
@@ -63,12 +80,17 @@
           <% end %>
           <%= render "listed" %>
         </div>
-        <%= render FlatPack::SectionTitle::Component.new(title: t("recording_studio.stripe.admin.products.what_they_get"), class: "my-0") %>
+        <%= render FlatPack::SectionTitle::Component.new(
+          title: t("recording_studio.stripe.admin.products.what_they_get"),
+          size: :sm,
+          spacing: :none,
+          class: "my-0"
+        ) %>
         <div class="flex flex-col gap-4">
           <%= render "paywalls" %>
           <%= render "limits" %>
         </div>
-        <%= render "trial" %>
+        <%= render "trial", heading_size: :sm %>
         <%= render "plan_card" %>
       <% end %>
       <% if catalogue_writes_allowed? %>

@@ -177,7 +177,7 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
   test "link form steps through the product then the plan fields" do
     switch_to_root!(@admin_recording)
     client = use_stripe_client
-    plan = client.v1.products.create(name: "Remote Pro", metadata: {})
+    plan = client.v1.products.create(name: "Remote Pro", description: "From Stripe", metadata: {})
     client.v1.prices.create(product: plan.id, unit_amount: 2_900, currency: "usd", recurring: { interval: "month" })
     client.v1.prices.create(product: plan.id, unit_amount: 100, currency: "usd")
     pack = client.v1.products.create(name: "Token Pack", metadata: {})
@@ -187,12 +187,17 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     get "#{mount}/admin/products/new", params: { stripe_id: plan.id }
 
     assert_response :success
-    assert_includes response.body, "Remote Pro"
+    assert_select "h1", text: "Configure Remote Pro"
+    assert_includes response.body, "Choose how this Stripe plan works in your app."
+    assert_includes response.body, "From Stripe"
     assert_includes response.body, "Plan"
     assert_includes response.body, "$29/month"
-    assert_includes response.body, "$1"
+    assert_includes response.body, "$1 one-time"
+    assert_includes response.body, "Change"
     assert_includes response.body, "Show on plans page"
     assert_includes response.body, "What they get"
+    refute_includes response.body, "This plan"
+    assert_select "h2", text: "Remote Pro", count: 0
     assert_select "input[type=hidden][name=stripe_id][value=?]", plan.id
     assert_select "a[href=?]", "#{mount}/admin/products/new"
     assert_select "select[name=stripe_id]", count: 0
@@ -201,9 +206,12 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     get "#{mount}/admin/products/new", params: { stripe_id: pack.id }
 
     assert_response :success
-    assert_includes response.body, "Token Pack"
+    assert_select "h1", text: "Confirm Token Pack"
+    assert_includes response.body, "Review the Stripe details below and link this extra pack."
     assert_includes response.body, "Extra pack"
-    assert_includes response.body, "$10"
+    assert_includes response.body, "$10 one-time"
+    assert_includes response.body, "Change"
+    refute_includes response.body, "This plan"
     refute_includes response.body, "Show on plans page"
     refute_includes response.body, "What they get"
     refute_includes response.body, "Subtitle"
@@ -233,7 +241,7 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_includes response.body, "Unknown plan group"
-    assert_includes response.body, "Later Pro"
+    assert_select "h1", text: "Configure Later Pro"
     assert_includes response.body, "Show on plans page"
     assert_select "input[type=hidden][name=stripe_id][value=?]", later.id
   end

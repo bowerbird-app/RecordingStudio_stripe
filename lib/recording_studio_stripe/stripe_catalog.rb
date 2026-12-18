@@ -53,6 +53,7 @@ module RecordingStudioStripe
       {
         stripe_id: stripe_id,
         name: name,
+        description: stripe_get(stripe_product, :description).to_s.presence,
         kind: kind,
         kind_name: kind_name(kind),
         price_labels: prices.filter_map { |stripe_price| summarize_price(stripe_price) }
@@ -118,7 +119,7 @@ module RecordingStudioStripe
     def summarize_price(stripe_price)
       amount = Price.formatted_amount(stripe_get(stripe_price, :unit_amount), stripe_get(stripe_price, :currency))
       interval = interval_of(stripe_price)
-      return amount if interval.blank?
+      return Copy.t("admin.products.price_one_time", amount: amount) if interval.blank?
 
       "#{amount}/#{interval}"
     end

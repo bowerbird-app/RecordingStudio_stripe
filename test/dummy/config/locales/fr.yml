@@ -278,6 +278,12 @@ fr:
             one: "%{count} tarif"
             other: "%{count} tarifs"
           continue: Continuer
+          configure_title: "Configurer %{name}"
+          configure_subtitle: Choisissez comment cette offre Stripe fonctionne dans votre application.
+          confirm_title: "Confirmer %{name}"
+          confirm_subtitle: Vérifiez les détails Stripe ci-dessous et liez ce pack extra.
+          change: Changer
+          price_one_time: "%{amount} en une fois"
           no_prices: Aucun tarif à importer
           link_submit: Lier
           listed_label: Afficher sur la page des offres

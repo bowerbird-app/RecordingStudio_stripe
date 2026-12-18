@@ -252,6 +252,12 @@ en:
             one: "%{count} price"
             other: "%{count} prices"
           continue: Continue
+          configure_title: "Configure %{name}"
+          configure_subtitle: Choose how this Stripe plan works in your app.
+          confirm_title: "Confirm %{name}"
+          confirm_subtitle: Review the Stripe details below and link this extra pack.
+          change: Change
+          price_one_time: "%{amount} one-time"
           no_prices: No prices to import
           link_submit: Link
           listed_label: Show on plans page
