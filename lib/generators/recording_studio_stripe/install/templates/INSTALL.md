@@ -1,6 +1,6 @@
 Recording Studio Stripe is mounted.
 
-1. Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET for live checkout and signed webhooks. The app still boots, migrates, and builds assets when they are blank. See the table below. Set RECORDING_STUDIO_STRIPE_REQUIRE_SECRETS=1 to raise on a production boot that is missing the secret key or the webhook secret.
+1. Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET for live checkout and signed webhooks. ENV wins. When an ENV value is blank or unset, the gem reads Rails credentials `stripe.secret_key`, `stripe.publishable_key`, and `stripe.webhook_secret`. The app still boots, migrates, and builds assets when they are blank. See the table below. Set RECORDING_STUDIO_STRIPE_REQUIRE_SECRETS=1 to raise on a production boot that is missing the secret key or the webhook secret.
 2. Include RecordingStudioStripe::Billable on the workspace root.
 3. Run `bin/rails generate recording_studio_stripe:migrations` then `db:migrate`.
 4. Rebuild Tailwind if you use it.

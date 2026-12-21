@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.1] - 2026-12-21
+
+### Changed
+- `secret_key`, `publishable_key`, and `webhook_secret` read `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET` first. A blank or whitespace-only ENV value falls through to Rails credentials `stripe.secret_key`, `stripe.publishable_key`, and `stripe.webhook_secret`
+- Missing or undecryptable credentials, or a boot with no `Rails.application`, leave the key unset. Boot, `db:prepare`, and asset builds still run without keys
+- The install generator no longer writes ENV-only key assignments, so the credentials fallback stays in place. Explicit `config.secret_key`, `config.publishable_key`, and `config.webhook_secret` assignment still works
+
+### Upgrade notes
+- Bump to **0.36.1**. No Stripe migration
+- Remove `config.secret_key = ENV[...]` (and the matching publishable key and webhook secret lines) from `config/initializers/recording_studio_stripe.rb` if that file still assigns ENV only. Those assignments overwrite the credentials fallback
+- To keep keys in credentials, add `stripe.secret_key`, `stripe.publishable_key`, and `stripe.webhook_secret` with `bin/rails credentials:edit`. ENV still wins when it is set
+- Compare [v0.36.0...v0.36.1](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.0...v0.36.1)
+
 ## [0.36.0] - 2026-12-18
 
 ### Added
@@ -950,7 +963,8 @@ First product cut of Recording Studio Stripe. The repo started as the addon temp
 
 Template environment work. See git history if you still have a copy from the gem template.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.1...HEAD
+[0.36.1]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.0...v0.36.1
 [0.36.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.33.1...v0.34.0

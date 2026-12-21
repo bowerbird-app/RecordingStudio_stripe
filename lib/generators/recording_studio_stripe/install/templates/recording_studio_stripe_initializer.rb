@@ -1,9 +1,13 @@
 # frozen_string_literal: true
 
 RecordingStudioStripe.configure do |config|
-  config.secret_key = ENV.fetch("STRIPE_SECRET_KEY", nil)
-  config.publishable_key = ENV.fetch("STRIPE_PUBLISHABLE_KEY", nil)
-  config.webhook_secret = ENV.fetch("STRIPE_WEBHOOK_SECRET", nil)
+  # Keys come from ENV first, then Rails encrypted credentials:
+  #   ENV["STRIPE_SECRET_KEY"].presence || Rails.application.credentials.dig(:stripe, :secret_key).presence
+  #   ENV["STRIPE_PUBLISHABLE_KEY"].presence || Rails.application.credentials.dig(:stripe, :publishable_key).presence
+  #   ENV["STRIPE_WEBHOOK_SECRET"].presence || Rails.application.credentials.dig(:stripe, :webhook_secret).presence
+  # Blank or whitespace-only ENV values fall through to credentials.
+  # Assign config.secret_key, config.publishable_key, or config.webhook_secret
+  # here only when this host needs a different value.
   # Keys may be blank. The app boots. Outside local mode, a missing webhook
   # secret makes /webhooks/stripe return 503. A missing secret key disables
   # checkout, the portal, and admin sync. Set require_secrets = true, or

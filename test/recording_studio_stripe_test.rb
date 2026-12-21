@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioStripeTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.36.0", ::RecordingStudioStripe::VERSION
+    assert_equal "0.36.1", ::RecordingStudioStripe::VERSION
   end
 
   def test_engine_exists
@@ -102,10 +102,10 @@ class RecordingStudioStripeTest < Minitest::Test
 
     assert_includes root_lock, "flat_pack (0.2.0)"
     assert_includes root_lock, "tag: v0.2.0"
-    assert_includes root_lock, "recording_studio_stripe (0.36.0)"
+    assert_includes root_lock, "recording_studio_stripe (0.36.1)"
     assert_includes dummy_lock, "flat_pack (0.2.0)"
     assert_includes dummy_lock, "tag: v0.2.0"
-    assert_includes dummy_lock, "recording_studio_stripe (0.36.0)"
+    assert_includes dummy_lock, "recording_studio_stripe (0.36.1)"
   end
 
   def test_billing_application_controller_protects_forgery_before_controller_auth
@@ -284,6 +284,8 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes readme, "config.site_admin_recording"
     assert_includes readme, "config.public_plans"
     assert_includes readme, "config.public_plans_signup_path"
+    assert_includes readme, "stripe.secret_key"
+    assert_includes readme, "Rails encrypted credentials"
     refute_includes readme, "ExampleService"
   end
 
@@ -324,6 +326,10 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes template, "config.public_plans"
     assert_includes template, "config.public_plans_signup_path"
     assert_includes template, "config.site_admin_recording"
+    assert_includes template, "credentials.dig(:stripe, :secret_key)"
+    assert_includes template, "credentials.dig(:stripe, :publishable_key)"
+    assert_includes template, "credentials.dig(:stripe, :webhook_secret)"
+    refute_includes template, "ENV.fetch(\"STRIPE_SECRET_KEY\""
     refute_includes template, "media_monitoring"
   end
 

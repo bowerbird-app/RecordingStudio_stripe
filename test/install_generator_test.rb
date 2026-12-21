@@ -149,6 +149,8 @@ class InstallGeneratorTest < Minitest::Test
     assert_includes install_guide, "recording_studio_stripe/button"
     assert_includes install_guide, "Running without keys"
     assert_includes install_guide, "RECORDING_STUDIO_STRIPE_REQUIRE_SECRETS"
+    assert_includes install_guide, "stripe.secret_key"
+    assert_includes install_guide, "stripe.webhook_secret"
     refute_includes install_guide, "will not boot"
     refute_includes install_guide, "RecordingStudio v3"
 
@@ -161,6 +163,8 @@ class InstallGeneratorTest < Minitest::Test
     refute_includes yaml, "RECORDING_STUDIO_STRIPE_API_KEY"
     refute_includes yaml, "enable_feature_x"
     refute_includes yaml, "api_key"
+    assert_includes yaml, "stripe.secret_key"
+    assert_includes yaml, "ENV first"
   end
 
   private
