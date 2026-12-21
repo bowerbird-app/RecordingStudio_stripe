@@ -18,7 +18,7 @@ RecordingStudioStripe.configure do |config|
   # Add your own, then set included_<name> on each plan Price.
   # icon and plan_line are for the public plan card. %{quantity} is shortened (1m, 10k).
   config.meters = {
-    "ai_tokens" => { "label" => "AI tokens", "icon" => "sparkles" },
+    "ai_tokens" => { "label" => "AI tokens", "icon" => "sparkles", "unit" => "tokens" },
     "api_calls" => { "label" => "API calls", "icon" => "bolt" },
     "credits" => {
       "label" => "Credits",
@@ -55,6 +55,14 @@ RecordingStudioStripe.configure do |config|
       "icon" => "document",
       "plan_line" => "Up to %{quantity} per file",
       "no_plan_limit" => 10.megabytes
+    },
+    "recording_minutes" => {
+      "label" => "Recording time",
+      "aggregation" => "quantity",
+      "unit" => "minutes",
+      "subscription_type" => "studio"
     }
   }
 end
+
+RecordingStudioStripe.register_limit_usage(:recording_minutes) { 0 }

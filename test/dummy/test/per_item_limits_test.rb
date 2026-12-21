@@ -193,7 +193,8 @@ class PerItemLimitsTest < ActionDispatch::IntegrationTest
     get RecordingStudioStripe.configuration.mount_path + "/admin/products/#{@starter.id}/edit"
 
     assert_response :success
-    assert_select "input[name='limits[max_file_bytes]'][value='#{50.megabytes}']"
+    assert_select "input[name='limits[max_file_bytes]'][value='50']"
+    assert_select "select[name='limit_units[max_file_bytes]'] option[value='MB'][selected]"
 
     name = "File Plan #{SecureRandom.hex(2)}"
     assert_difference -> { RecordingStudioStripe::Product.count }, 1 do
@@ -214,7 +215,8 @@ class PerItemLimitsTest < ActionDispatch::IntegrationTest
     get RecordingStudioStripe.configuration.mount_path + "/admin/products/#{product.id}/edit"
 
     assert_response :success
-    assert_select "input[name='limits[max_file_bytes]'][value='#{2.gigabytes}']"
+    assert_select "input[name='limits[max_file_bytes]'][value='2']"
+    assert_select "select[name='limit_units[max_file_bytes]'] option[value='GB'][selected]"
   end
 
   test "gates screen shows the per-item row and the no-plan ceiling" do

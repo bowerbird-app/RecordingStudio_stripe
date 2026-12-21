@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-21
+
+### Added
+- A limit `unit` can be any non-blank string, such as `bytes`, `minutes`, `seats`, `GB`, or `items`. Blank or omitted stays nil. `unit: "bytes"` still prints human sizes
+- Optional `unit` on `config.meters`. `Meter#unit` reads that string from configuration. There is no meter column
+- Admin plan forms show a B, KB, MB, or GB picker when a limit unit is `bytes`. The saved `limit_<name>` stays an integer byte count. A post that sends only `limits[name]` still stores that integer
+- Admin limit labels append any other configured unit, such as `Recording time (minutes)`. Admin meter labels append a configured meter unit, such as `Included ai tokens (tokens)`
+
+### Upgrade notes
+- Bump to **0.37.0**. No Stripe migration
+- A limit `unit` other than `"bytes"` no longer raises. Only the exact string `"bytes"` (after stripping) formats sizes and shows the Admin byte picker
+- Product metadata still stores bytes as an integer. Admin posts may also send `limit_units[name]` with `B`, `KB`, `MB`, or `GB`
+- Compare [v0.36.1...v0.37.0](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.1...v0.37.0)
+
 ## [0.36.1] - 2026-12-21
 
 ### Changed
@@ -963,7 +977,8 @@ First product cut of Recording Studio Stripe. The repo started as the addon temp
 
 Template environment work. See git history if you still have a copy from the gem template.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.37.0...HEAD
+[0.37.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.1...v0.37.0
 [0.36.1]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.0...v0.36.1
 [0.36.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.34.0...v0.35.0

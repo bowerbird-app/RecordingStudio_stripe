@@ -60,7 +60,13 @@ module RecordingStudioStripe
         return {} unless Limits.configured?
         return {} unless params[:limits]
 
-        params.require(:limits).permit(*Limits.keys).to_h
+        LimitParams.call(params.require(:limits).permit(*Limits.keys), units: limit_unit_params)
+      end
+
+      def limit_unit_params
+        return {} unless params[:limit_units]
+
+        params.require(:limit_units).permit(*Limits.keys).to_h
       end
 
       def included_meters
