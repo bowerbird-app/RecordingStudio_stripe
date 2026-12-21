@@ -12,6 +12,12 @@
 - FlatPack `>= 0.1.360` (UsageMeter `limit: 0`, Button form submit). This repo pins GitHub tag `v0.2.0` (`~> 0.2`). Hosts on `0.1.x` still resolve
 - Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
 
+## 0.37.0
+
+`0.37.0` does not add a migration. A limit `unit` can be any non-blank string. `"bytes"` still prints human sizes. Any other unit is a label, such as `minutes`. Admin shows that label on the limit field. When the unit is `"bytes"`, Admin shows a number and a B, KB, MB, or GB picker (1024-based). The Product still stores `limit_<name>` as an integer byte count. A caller that posts `limits[name]` with no `limit_units[name]` still stores that integer as bytes.
+
+`config.meters` may include `unit`. `RecordingStudioStripe::Meter#unit` reads it from configuration. Admin price and complimentary-plan forms append the unit to the included-amount label when it is present.
+
 ## 0.36.1
 
 `0.36.1` does not add a migration. Stripe keys still come from `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET` when those ENV values are present. A blank or whitespace-only ENV value falls through to Rails credentials `stripe.secret_key`, `stripe.publishable_key`, and `stripe.webhook_secret`. Missing or undecryptable credentials leave the key unset, so boot, `db:prepare`, and asset builds still run.

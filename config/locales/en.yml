@@ -308,6 +308,7 @@ en:
           interval_month: Month
           interval_year: Year
           included: "Included %{label}"
+          included_with_unit: "Included %{label} (%{unit})"
           allowance_quantity: Allowance quantity
           create: Create Price
           save: Save Price
@@ -318,6 +319,10 @@ en:
           help: They pay this now. The plan price starts when the trial ends.
         limits:
           help: Blank means none. Monthly and yearly share this number.
+          bytes_help: Blank means none. Type the size, then pick B, KB, MB, or GB.
+          bytes_placeholder: "50"
+          unit: Unit
+          label_with_unit: "%{label} (%{unit})"
         complimentary:
           new_title: New complimentary plan
           new_subtitle: Lives in this app. Stripe never sees it.
@@ -335,6 +340,7 @@ en:
           note: Note
           note_help: Optional. Only staff see this.
           included: "Included %{label} each month"
+          included_with_unit: "Included %{label} each month (%{unit})"
         plan_card:
           title: Pricing card
           hide_heading: Hide on the card

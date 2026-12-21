@@ -258,15 +258,36 @@ class LimitUsageTest < Minitest::Test
     RecordingStudioStripe.configuration.meters = previous_meters if previous_meters
   end
 
-  def test_unknown_unit_raises
+  def test_any_non_blank_unit_is_accepted
     RecordingStudioStripe.configuration.limits = {
-      "max_file_bytes" => { "aggregation" => "per_item", "unit" => "widgets" }
+      "recording_minutes" => { "aggregation" => "quantity", "unit" => "  minutes  " },
+      "seats" => { "aggregation" => "quantity", "unit" => "seats" },
+      "items" => { "aggregation" => "quantity", "unit" => "items" },
+      "storage_gb" => { "aggregation" => "quantity", "unit" => "GB" },
+      "blank_unit" => { "aggregation" => "quantity", "unit" => "   " },
+      "omitted_unit" => { "aggregation" => "quantity" }
     }
 
-    error = assert_raises(ArgumentError) { RecordingStudioStripe::Limits.fetch(:max_file_bytes) }
+    assert_equal "minutes", RecordingStudioStripe::Limits.fetch(:recording_minutes).unit
+    assert_equal "seats", RecordingStudioStripe::Limits.fetch(:seats).unit
+    assert_equal "items", RecordingStudioStripe::Limits.fetch(:items).unit
+    assert_equal "GB", RecordingStudioStripe::Limits.fetch(:storage_gb).unit
+    assert_nil RecordingStudioStripe::Limits.fetch(:blank_unit).unit
+    assert_nil RecordingStudioStripe::Limits.fetch(:omitted_unit).unit
+    refute_predicate RecordingStudioStripe::Limits.fetch(:recording_minutes), :bytes?
+    assert_equal "12", RecordingStudioStripe::Limits.fetch(:recording_minutes).display_quantity(12)
+  end
 
-    assert_match(/Unsupported unit "widgets"/, error.message)
-    assert_match(/bytes/, error.message)
+  def test_bytes_unit_still_formats_human_sizes
+    RecordingStudioStripe.configuration.limits = {
+      "max_file_bytes" => { "aggregation" => "per_item", "unit" => " bytes " }
+    }
+
+    definition = RecordingStudioStripe::Limits.fetch(:max_file_bytes)
+
+    assert_equal "bytes", definition.unit
+    assert_predicate definition, :bytes?
+    assert_equal "50 MB", definition.display_quantity(50 * 1024 * 1024)
   end
 
   def test_per_item_ceiling_without_a_plan_uses_no_plan_limit

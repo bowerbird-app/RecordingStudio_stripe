@@ -3,6 +3,7 @@
 module RecordingStudioStripe
   module ApplicationHelper
     include ActionForm
+    include AdminLimitHelper
 
     def stripe_limit_action_destination(handle)
       raw = handle.action_url if handle.respond_to?(:action_url)

@@ -334,6 +334,7 @@ fr:
           interval_month: Mois
           interval_year: Année
           included: "%{label} inclus"
+          included_with_unit: "%{label} inclus (%{unit})"
           allowance_quantity: Quantité du pack
           create: Créer le tarif
           save: Enregistrer le tarif
@@ -344,6 +345,10 @@ fr:
           help: Ils paient ça maintenant. Le tarif de l’offre commence à la fin de l’essai.
         limits:
           help: Vide veut dire aucun. Mensuel et annuel partagent ce chiffre.
+          bytes_help: Vide veut dire aucun. Tapez la taille, puis choisissez B, KB, MB ou GB.
+          bytes_placeholder: "50"
+          unit: Unité
+          label_with_unit: "%{label} (%{unit})"
         complimentary:
           new_title: Nouvelle offre offerte
           new_subtitle: Elle vit dans cette app. Stripe ne la voit pas.
@@ -361,6 +366,7 @@ fr:
           note: Note
           note_help: Facultatif. Seul le personnel la voit.
           included: "%{label} inclus chaque mois"
+          included_with_unit: "%{label} inclus chaque mois (%{unit})"
         plan_card:
           title: Carte tarifaire
           hide_heading: Masquer sur la carte

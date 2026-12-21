@@ -10,6 +10,15 @@ module RecordingStudioStripe
     validates :name, presence: true, uniqueness: true
     validates :label, presence: true
 
+    def unit
+      self.class.configured_unit(name)
+    end
+
+    def self.configured_unit(name)
+      attrs = RecordingStudioStripe.configuration.meters.to_h.stringify_keys[name.to_s]
+      attrs.to_h.stringify_keys["unit"].to_s.strip.presence
+    end
+
     def self.named(name)
       find_by(name: name.to_s)
     end

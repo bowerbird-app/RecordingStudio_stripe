@@ -2,12 +2,35 @@
   <% selected_type = @product&.subscription_type.presence || params[:subscription_type].presence || RecordingStudioStripe::SubscriptionTypes.keys.first %>
   <% RecordingStudioStripe::Limits.all.each do |definition| %>
     <% next unless definition.subscription_type == selected_type %>
-    <%= render FlatPack::TextInput::Component.new(
-      name: "limits[#{definition.name}]",
-      label: definition.label,
-      value: limit_field_value(definition.name),
-      placeholder: "3",
-      help_text: t("recording_studio.stripe.admin.limits.help")
-    ) %>
+    <% if definition.bytes? %>
+      <% amount, byte_unit = byte_limit_parts(definition.name) %>
+      <%= render FlatPack::Cluster::Component.new(gap: :sm, align: :start) do %>
+        <div class="min-w-0 flex-1">
+          <%= render FlatPack::TextInput::Component.new(
+            name: "limits[#{definition.name}]",
+            label: definition.label,
+            value: amount,
+            placeholder: t("recording_studio.stripe.admin.limits.bytes_placeholder"),
+            help_text: t("recording_studio.stripe.admin.limits.bytes_help")
+          ) %>
+        </div>
+        <div class="w-28 shrink-0">
+          <%= render FlatPack::Select::Component.new(
+            name: "limit_units[#{definition.name}]",
+            label: t("recording_studio.stripe.admin.limits.unit"),
+            value: byte_unit,
+            options: RecordingStudioStripe::Limits::ByteUnits::NAMES.map { |unit| [unit, unit] }
+          ) %>
+        </div>
+      <% end %>
+    <% else %>
+      <%= render FlatPack::TextInput::Component.new(
+        name: "limits[#{definition.name}]",
+        label: limit_input_label(definition),
+        value: limit_field_value(definition.name),
+        placeholder: (definition.unit.present? ? nil : "3"),
+        help_text: t("recording_studio.stripe.admin.limits.help")
+      ) %>
+    <% end %>
   <% end %>
 <% end %>

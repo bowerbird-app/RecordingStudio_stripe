@@ -26,7 +26,7 @@
   <% RecordingStudioStripe::Meter.order(:name).each do |meter| %>
     <%= render FlatPack::TextInput::Component.new(
       name: "included[#{meter.name}]",
-      label: t("recording_studio.stripe.admin.complimentary.included", label: meter.label.downcase),
+      label: meter_included_label(meter, "complimentary"),
       value: included_field_value(meter.name),
       placeholder: "1000"
     ) %>

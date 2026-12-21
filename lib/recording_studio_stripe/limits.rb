@@ -5,7 +5,6 @@ require "active_support/number_helper"
 module RecordingStudioStripe
   class Limits
     AGGREGATIONS = %w[count quantity per_item].freeze
-    UNITS = ["bytes"].freeze
 
     # A number that still compares as bytes, and prints as a size.
     # UsageMeter requires a Numeric for the bar and calls to_s for the line.
@@ -73,6 +72,10 @@ module RecordingStudioStripe
         @plan_line = attrs["plan_line"].presence
       end
 
+      def bytes?
+        unit == "bytes"
+      end
+
       def count?
         aggregation == "count"
       end
@@ -91,14 +94,14 @@ module RecordingStudioStripe
 
       def display_quantity(quantity)
         number = quantity.to_i
-        return ActiveSupport::NumberHelper.number_to_human_size(number) if unit == "bytes"
+        return ActiveSupport::NumberHelper.number_to_human_size(number) if bytes?
         return number.to_s if per_item?
 
         PlanFeatures.quantity_label(quantity)
       end
 
       def shown_amount(quantity)
-        return quantity unless unit == "bytes"
+        return quantity unless bytes?
 
         ShownAmount.new(quantity, display_quantity(quantity))
       end
@@ -126,11 +129,7 @@ module RecordingStudioStripe
       end
 
       def unit_mode(value)
-        unit = value.presence&.to_s
-        return if unit.nil?
-        return unit if UNITS.include?(unit)
-
-        raise ArgumentError, "Unsupported unit #{unit.inspect} for limit #{name}. Use \"bytes\" or omit it."
+        value.to_s.strip.presence
       end
 
       def no_plan_limit_mode(value)
