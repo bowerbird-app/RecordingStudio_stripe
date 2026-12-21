@@ -12,6 +12,12 @@
 - FlatPack `>= 0.1.360` (UsageMeter `limit: 0`, Button form submit). This repo pins GitHub tag `v0.2.0` (`~> 0.2`). Hosts on `0.1.x` still resolve
 - Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
 
+## 0.36.1
+
+`0.36.1` does not add a migration. Stripe keys still come from `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET` when those ENV values are present. A blank or whitespace-only ENV value falls through to Rails credentials `stripe.secret_key`, `stripe.publishable_key`, and `stripe.webhook_secret`. Missing or undecryptable credentials leave the key unset, so boot, `db:prepare`, and asset builds still run.
+
+If `config/initializers/recording_studio_stripe.rb` still assigns those keys from ENV only, remove those three lines. An ENV-only assignment overwrites the credentials fallback. Explicit `config.secret_key`, `config.publishable_key`, and `config.webhook_secret` assignment still works when a host needs a different value.
+
 ## 0.36.0
 
 `0.36.0` adds complimentary plans. They are local Products and Subscriptions. Stripe is not called to create, grant, revoke, or bill them.

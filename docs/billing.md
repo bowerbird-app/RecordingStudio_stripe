@@ -400,6 +400,8 @@ Local mode is development or test with no Stripe secret key and no client. In th
 
 ### Running without keys
 
+Each Stripe key is read from ENV first (`STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`). When that ENV value is blank or unset, the gem reads Rails credentials `stripe.secret_key`, `stripe.publishable_key`, and `stripe.webhook_secret`. Missing or undecryptable credentials leave the key unset so boot, `db:prepare`, and asset builds still run.
+
 | Key | When it is missing | Status |
 | --- | --- | --- |
 | `STRIPE_WEBHOOK_SECRET` | Outside local mode, `POST /webhooks/stripe` returns before reading the body and stores nothing. A bad or missing signature stays 400 once the secret is set. | 503 |

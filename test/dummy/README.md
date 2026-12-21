@@ -4,7 +4,7 @@ This Rails app proves Recording Studio Stripe in a host.
 
 Sign in with `admin@admin.com` / `Password`.
 
-Dummy credentials (`config/credentials.yml.enc`) use the shared RecordingStudio_* development master key. Set `RAILS_MASTER_KEY`, or write that key to `config/master.key` (gitignored). Do not mint a per-repo dummy key. Confirm decrypt with `bin/rails credentials:show`. Stripe keys stay in environment variables.
+Dummy credentials (`config/credentials.yml.enc`) use the shared RecordingStudio_* development master key. Set `RAILS_MASTER_KEY`, or write that key to `config/master.key` (gitignored). Do not mint a per-repo dummy key. Confirm decrypt with `bin/rails credentials:show`. Stripe keys come from environment variables first, then Rails credentials `stripe.secret_key`, `stripe.publishable_key`, and `stripe.webhook_secret` when the matching ENV value is blank.
 
 ## Routes
 

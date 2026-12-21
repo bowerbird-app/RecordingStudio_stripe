@@ -11,9 +11,9 @@ RecordingStudioStripe.configure do |config|
 
     RecordingStudio.root_recording_for(admin_root)
   }
-  config.secret_key = ENV["STRIPE_SECRET_KEY"]
-  config.publishable_key = ENV["STRIPE_PUBLISHABLE_KEY"]
-  config.webhook_secret = ENV["STRIPE_WEBHOOK_SECRET"]
+  # Stripe keys: ENV first, then Rails credentials stripe.secret_key /
+  # stripe.publishable_key / stripe.webhook_secret. Dummy tests clear them
+  # after boot so local mode stays available without keys.
   # Named usage counters. Defaults are ai_tokens and api_calls.
   # Add your own, then set included_<name> on each plan Price.
   # icon and plan_line are for the public plan card. %{quantity} is shortened (1m, 10k).

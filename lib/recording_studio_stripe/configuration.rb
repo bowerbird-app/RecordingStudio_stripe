@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require "active_support/encrypted_configuration"
+require "active_support/message_encryptor"
+
 module RecordingStudioStripe
   module ConfigurationSecrets
     def webhook_configured?
@@ -18,11 +21,53 @@ module RecordingStudioStripe
     end
   end
 
+  module ConfigurationStripeKeys
+    private
+
+    def apply_environment_defaults
+      @secret_key = stripe_key_from_env_or_credentials("STRIPE_SECRET_KEY", :secret_key)
+      @publishable_key = stripe_key_from_env_or_credentials("STRIPE_PUBLISHABLE_KEY", :publishable_key)
+      @webhook_secret = stripe_key_from_env_or_credentials("STRIPE_WEBHOOK_SECRET", :webhook_secret)
+      @require_secrets = ENV["RECORDING_STUDIO_STRIPE_REQUIRE_SECRETS"] == "1"
+    end
+
+    def stripe_key_from_env_or_credentials(env_name, credentials_name)
+      ENV[env_name].presence || stripe_credential(credentials_name)
+    end
+
+    def stripe_credential(name)
+      application = rails_application
+      return unless application.respond_to?(:credentials)
+
+      credentials = application.credentials
+      return unless credentials.respond_to?(:dig)
+
+      credentials.dig(:stripe, name).presence
+    rescue ActiveSupport::MessageEncryptor::InvalidMessage,
+           ActiveSupport::EncryptedFile::MissingKeyError,
+           ActiveSupport::EncryptedFile::MissingContentError,
+           ActiveSupport::EncryptedFile::InvalidKeyLengthError,
+           ActiveSupport::EncryptedConfiguration::InvalidKeyError,
+           ActiveSupport::EncryptedConfiguration::InvalidContentError,
+           Psych::SyntaxError
+      nil
+    end
+
+    def rails_application
+      return unless defined?(Rails)
+      return unless Rails.respond_to?(:application)
+
+      Rails.application
+    end
+  end
+  private_constant :ConfigurationStripeKeys
+
   class Configuration
     DOWNGRADE_TIMINGS = %w[at_period_end immediately].freeze
     private_constant :DOWNGRADE_TIMINGS
 
     include ConfigurationSecrets
+    include ConfigurationStripeKeys
 
     attr_accessor :secret_key,
                   :publishable_key,
@@ -162,13 +207,6 @@ module RecordingStudioStripe
       raise ArgumentError, "limit name must not be blank" if key.blank?
 
       key
-    end
-
-    def apply_environment_defaults
-      @secret_key = ENV.fetch("STRIPE_SECRET_KEY", nil)
-      @publishable_key = ENV.fetch("STRIPE_PUBLISHABLE_KEY", nil)
-      @webhook_secret = ENV.fetch("STRIPE_WEBHOOK_SECRET", nil)
-      @require_secrets = ENV["RECORDING_STUDIO_STRIPE_REQUIRE_SECRETS"] == "1"
     end
 
     def validate_downgrade_timings!(value)
