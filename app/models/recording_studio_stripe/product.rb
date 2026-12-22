@@ -144,18 +144,13 @@ module RecordingStudioStripe
 
     def self.drop_plan_card_token!(token)
       find_each do |product|
-        data = (product.metadata || {}).stringify_keys
-        card = data["plan_card"]
-        next unless card.is_a?(Hash)
+        card = PlanCardSettings.normalize(product.plan_card_settings)
+        labels = card.fetch("labels", {})
+        next unless card["hide"].include?(token) || card["order"].include?(token) || labels.key?(token)
 
-        card = card.stringify_keys
-        hide = Array(card["hide"]).map(&:to_s)
-        order = Array(card["order"]).map(&:to_s)
-        next unless hide.include?(token) || order.include?(token)
-
-        card["hide"] = hide - [token]
-        card["order"] = order - [token]
-        product.update!(metadata: data.merge("plan_card" => card))
+        card = card.merge("hide" => card["hide"] - [token], "order" => card["order"] - [token],
+                          "labels" => labels.except(token))
+        product.update!(metadata: product.metadata.merge("plan_card" => PlanCardSettings.normalize(card)))
       end
     end
 

@@ -150,39 +150,10 @@ module RecordingStudioStripe
       def product_plan_card
         return unless params[:plan_card]
 
-        raw = params.require(:plan_card).permit(:order, :title, :subtitle, hide: [], extras: %i[key text icon])
-        {
-          "hide" => Array(raw[:hide]).reject(&:blank?),
-          "order" => plan_card_order(raw[:order]),
-          "extras" => plan_card_extras(raw[:extras]),
-          "title" => raw[:title],
-          "subtitle" => raw[:subtitle]
-        }
-      end
-
-      def plan_card_order(value)
-        rows = value.is_a?(Array) ? value : value.to_s.split(/\r?\n/)
-        rows.map(&:strip).reject(&:blank?)
-      end
-
-      def plan_card_extras(raw)
-        rows = case raw
-               when ActionController::Parameters, Hash
-                 raw.to_h.values
-               else
-                 Array(raw)
-               end
-        rows.filter_map do |extra|
-          row = extra.to_h.stringify_keys
-          text = row["text"].to_s.strip
-          next if text.blank?
-
-          {
-            "key" => row["key"].to_s.strip.presence || text.parameterize(separator: "_"),
-            "text" => text,
-            "icon" => row["icon"].to_s.strip.presence
-          }.compact
-        end
+        params.require(:plan_card).permit(
+          :order, :title, :subtitle,
+          order: [], hide: [], labels: {}, extras: %i[key text icon]
+        ).to_h
       end
     end
   end

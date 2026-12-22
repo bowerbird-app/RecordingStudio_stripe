@@ -7,6 +7,7 @@ module RecordingStudioStripe
       {
         "hide" => Array(data["hide"]).map(&:to_s).reject(&:blank?),
         "order" => order_rows(data["order"]),
+        "labels" => label_rows(data["labels"]).presence,
         "extras" => extra_rows(data["extras"]).filter_map { |extra| extra_row(extra) },
         "title" => data["title"].to_s.strip.presence,
         "subtitle" => data["subtitle"].to_s.strip.presence
@@ -18,6 +19,17 @@ module RecordingStudioStripe
       rows.map(&:to_s).map(&:strip).reject(&:blank?)
     end
     private_class_method :order_rows
+
+    def self.label_rows(raw)
+      return {} unless raw.is_a?(Hash)
+
+      raw.each_with_object({}) do |(key, text), labels|
+        key = key.to_s.strip
+        text = text.to_s.strip
+        labels[key] = text if key.present? && text.present?
+      end
+    end
+    private_class_method :label_rows
 
     def self.extra_rows(raw)
       case raw

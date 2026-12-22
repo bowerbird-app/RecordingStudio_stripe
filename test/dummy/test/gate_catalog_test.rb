@@ -45,10 +45,14 @@ class GateCatalogTest < ActiveSupport::TestCase
     starter.assign_plan_card(
       starter.plan_card_settings.merge(
         "hide" => Array(starter.plan_card_settings["hide"]) + %w[meter:seats paywall:share_link],
-        "order" => Array(starter.plan_card_settings["order"]) + %w[meter:seats]
+        "order" => Array(starter.plan_card_settings["order"]) + %w[meter:seats],
+        "labels" => { "meter:seats" => "Room for the band", "limit:press_kits" => "Three press kits" }
       )
     )
     starter.save!
+    pro = RecordingStudioStripe::Product.find_by!(name: "Pro")
+    pro.assign_plan_card(pro.plan_card_settings.merge("labels" => { "meter:seats" => "Seats for all" }))
+    pro.save!
 
     starter.update!(metadata: starter.metadata.merge("included_seats" => "3", "reset_seats" => "month"))
     price = starter.monthly_price
@@ -78,6 +82,8 @@ class GateCatalogTest < ActiveSupport::TestCase
     refute_includes Array(starter.plan_card_settings["hide"]), "meter:seats"
     refute_includes Array(starter.plan_card_settings["hide"]), "paywall:share_link"
     refute_includes Array(starter.plan_card_settings["order"]), "meter:seats"
+    assert_equal({ "limit:press_kits" => "Three press kits" }, starter.plan_card_settings["labels"])
+    refute pro.reload.plan_card_settings.key?("labels")
     refute starter.reload.metadata.key?("included_seats")
     refute starter.metadata.key?("reset_seats")
     metadata = starter.monthly_price.reload.metadata

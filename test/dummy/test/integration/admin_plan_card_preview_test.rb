@@ -71,6 +71,30 @@ class AdminPlanCardPreviewTest < ActionDispatch::IntegrationTest
     assert_equal original_trial_days, @starter.trial.days
   end
 
+  test "preview applies unsaved line order, hide, and custom text without saving" do
+    original_card = @starter.plan_card_settings
+
+    post "#{mount}/admin/products/#{@starter.id}/preview", params: {
+      name: "Starter",
+      plan_card: {
+        hide: [ "meter:api_calls" ],
+        order: %w[meter:ai_tokens limit:press_kits meter:api_calls],
+        labels: {
+          "limit:press_kits" => "Room for three press kits",
+          "meter:ai_tokens" => "",
+          "meter:api_calls" => "Never shown"
+        }
+      }
+    }
+
+    assert_response :success
+    assert_match(/ai tokens.*Room for three press kits/m, response.body)
+    refute_includes response.body, "3 press kits"
+    refute_includes response.body, "Never shown"
+    refute_includes response.body, "api calls"
+    assert_equal original_card, @starter.reload.plan_card_settings
+  end
+
   test "preview uses the product name when display title is blank" do
     post "#{mount}/admin/products/#{@starter.id}/preview", params: {
       name: "Starter desk",

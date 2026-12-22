@@ -94,6 +94,50 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
     assert_equal "For a small desk", product.card_subtitle
   end
 
+  test "saving the card lines writes hide, order, and custom text" do
+    product = RecordingStudioStripe::Product.find_by!(name: "Starter")
+
+    patch "#{mount}/admin/products/#{product.id}", params: {
+      name: "Starter",
+      included: { ai_tokens: "1000000", api_calls: "10000" },
+      reset: { ai_tokens: "month", api_calls: "month" },
+      plan_card: {
+        hide: [ "meter:api_calls" ],
+        order: %w[meter:ai_tokens limit:press_kits meter:api_calls],
+        labels: {
+          "limit:press_kits" => "  Room for three press kits  ",
+          "meter:ai_tokens" => "",
+          "meter:api_calls" => ""
+        }
+      }
+    }
+
+    assert_redirected_to "/admin/screens/products"
+    settings = product.reload.plan_card_settings
+    assert_equal [ "meter:api_calls" ], settings["hide"]
+    assert_equal %w[meter:ai_tokens limit:press_kits meter:api_calls], settings["order"]
+    assert_equal({ "limit:press_kits" => "Room for three press kits" }, settings["labels"])
+    lines = RecordingStudioStripe::PlanFeatures.for(product, product.monthly_price).map(&:text)
+    assert_equal [ "1m ai tokens", "Room for three press kits" ], lines.first(2)
+    refute_includes lines, "3 press kits"
+    refute(lines.any? { |text| text.include?("api calls") })
+  end
+
+  test "clearing every custom text drops labels from the card" do
+    product = RecordingStudioStripe::Product.find_by!(name: "Starter")
+    product.assign_plan_card(product.plan_card_settings.merge("labels" => { "limit:press_kits" => "Old text" }))
+    product.save!
+
+    patch "#{mount}/admin/products/#{product.id}", params: {
+      name: "Starter",
+      plan_card: { order: %w[limit:press_kits], labels: { "limit:press_kits" => "" } }
+    }
+
+    assert_redirected_to "/admin/screens/products"
+    refute product.reload.plan_card_settings.key?("labels")
+    assert_includes RecordingStudioStripe::PlanFeatures.for(product, product.monthly_price).map(&:text), "3 press kits"
+  end
+
   test "pack edit keeps the short form without tabs" do
     pack = RecordingStudioStripe::Product.find_by!(name: "AI token packs")
     get "#{mount}/admin/products/#{pack.id}/edit"
