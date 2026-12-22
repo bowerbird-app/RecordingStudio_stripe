@@ -38,8 +38,10 @@ class LocalesTest < Minitest::Test
     "admin.prices.included_with_unit" => "Included %{label} (%{unit})",
     "admin.complimentary.included_with_unit" => "Included %{label} each month (%{unit})",
     "admin.plan_card.title" => "Pricing card",
-    "admin.plan_card.extra_line" => "Extra line",
-    "admin.plan_card.what_it_says" => "What it says",
+    "admin.plan_card.extra_line" => "Custom lines",
+    "admin.plan_card.what_it_says" => "Line text",
+    "admin.plan_card.new_line" => "New line",
+    "admin.plan_card.add_line" => "Add a new line",
     "admin.plan_card.hide_aria" => "About hiding lines"
   }.freeze
   # rubocop:enable Style/FormatStringToken
@@ -117,6 +119,7 @@ class LocalesTest < Minitest::Test
       end
 
       assert_equal "Edit Pro", I18n.t("recording_studio.stripe.admin.products.edit_title", name: "Pro")
+      assert_equal "Line 1", I18n.t("recording_studio.stripe.admin.plan_card.saved_line", number: 1)
       assert_equal "For Pro.", I18n.t("recording_studio.stripe.admin.prices.new_subtitle_for", name: "Pro")
       assert_equal "Included ai tokens",
                    I18n.t("recording_studio.stripe.admin.prices.included", label: "ai tokens")

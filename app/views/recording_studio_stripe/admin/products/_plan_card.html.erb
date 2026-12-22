@@ -3,6 +3,7 @@
   <% settings = @product&.plan_card_settings || {} %>
   <% hidden = Array(settings["hide"]) %>
   <% extras = stripe_plan_card_extra_rows(settings) %>
+  <% saved_extra_count = extras.count { |extra| extra["text"].present? } %>
   <%= render FlatPack::Collapse::Component.new(
     id: "pricing-card",
     title: t("recording_studio.stripe.admin.plan_card.title"),
@@ -58,23 +59,38 @@
         ) %>
       <% end %>
       <% extras.each_with_index do |extra, index| %>
+        <% saved_row = extra["text"].present? %>
+        <% row_title = if saved_row
+             t("recording_studio.stripe.admin.plan_card.saved_line", number: index + 1)
+           elsif saved_extra_count.positive?
+             t("recording_studio.stripe.admin.plan_card.add_line")
+           else
+             t("recording_studio.stripe.admin.plan_card.new_line")
+           end %>
         <% stack.with_item do %>
-          <%= hidden_field_tag "plan_card[extras][#{index}][key]", extra["key"] if extra["key"].present? %>
-          <%= render FlatPack::TextInput::Component.new(
-            name: "plan_card[extras][#{index}][text]",
-            label: t("recording_studio.stripe.admin.plan_card.what_it_says"),
-            value: extra["text"],
-            placeholder: t("recording_studio.stripe.admin.plan_card.what_it_says_placeholder")
-          ) %>
-        <% end %>
-        <% stack.with_item do %>
-          <%= render FlatPack::IconPicker::Component.new(
-            name: "plan_card[extras][#{index}][icon]",
-            label: t("recording_studio.stripe.admin.common.icon"),
-            value: extra["icon"],
-            include_blank: true,
-            help_text: t("recording_studio.stripe.admin.plan_card.icon_help")
-          ) %>
+          <%= render FlatPack::Card::Component.new(
+            background: saved_row ? :shaded : :default,
+            border: :default,
+            shadow: :none,
+            padding: :sm
+          ) do %>
+            <%= render FlatPack::Fieldset::Component.new(title: row_title) do %>
+              <%= hidden_field_tag "plan_card[extras][#{index}][key]", extra["key"] if extra["key"].present? %>
+              <%= render FlatPack::TextInput::Component.new(
+                name: "plan_card[extras][#{index}][text]",
+                label: t("recording_studio.stripe.admin.plan_card.what_it_says"),
+                value: extra["text"],
+                placeholder: t("recording_studio.stripe.admin.plan_card.what_it_says_placeholder")
+              ) %>
+              <%= render FlatPack::IconPicker::Component.new(
+                name: "plan_card[extras][#{index}][icon]",
+                label: t("recording_studio.stripe.admin.common.icon"),
+                value: extra["icon"],
+                include_blank: true,
+                help_text: t("recording_studio.stripe.admin.plan_card.icon_help")
+              ) %>
+            <% end %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>

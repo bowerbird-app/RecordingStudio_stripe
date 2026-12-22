@@ -7,12 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.38.1] - 2026-12-22
+
 ### Changed
+- Admin Pricing card names extra bullets Custom lines. Each line groups its text and icon. A saved line is numbered. When a saved line exists, the blank row is Add a new line. Fill that row and save to add a line. Clear the text on a line and save to remove it. Field names stay `plan_card[extras][index][key]`, `[text]`, and `[icon]`.
 - Customer screens no longer pass `anchor_href` or `anchor_tooltip` into `flat_pack_page_nav`. `/plans`, `/billing`, `/billing/usage`, and the not-configured page drop that call. Change plan and cancel keep `back_href` and `back_tooltip`.
 
 ### Upgrade notes
+- Bump to **0.38.1**. No Stripe migration
 - Hosts that copied those customer views should drop the hard-coded close URL. Change plan still goes back to `/plans`. Cancel still goes back to billing.
 - `recording_studio.stripe.nav.close` stays in the gem locale so a host helper can still label a close control.
+- Hosts that overrode Admin `plan_card` locale keys should pick up the Custom lines copy. Field names are unchanged.
+- Compare [v0.38.0...v0.38.1](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.38.0...v0.38.1)
 
 ## [0.38.0] - 2026-12-22
 
@@ -996,7 +1002,8 @@ First product cut of Recording Studio Stripe. The repo started as the addon temp
 
 Template environment work. See git history if you still have a copy from the gem template.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.38.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.38.1...HEAD
+[0.38.1]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.38.0...v0.38.1
 [0.38.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.1...v0.37.0
 [0.36.1]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.0...v0.36.1

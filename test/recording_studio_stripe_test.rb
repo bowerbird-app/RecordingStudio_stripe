@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioStripeTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.38.0", ::RecordingStudioStripe::VERSION
+    assert_equal "0.38.1", ::RecordingStudioStripe::VERSION
   end
 
   def test_engine_exists
@@ -102,10 +102,10 @@ class RecordingStudioStripeTest < Minitest::Test
 
     assert_includes root_lock, "flat_pack (0.2.1)"
     assert_includes root_lock, "tag: v0.2.1"
-    assert_includes root_lock, "recording_studio_stripe (0.38.0)"
+    assert_includes root_lock, "recording_studio_stripe (0.38.1)"
     assert_includes dummy_lock, "flat_pack (0.2.1)"
     assert_includes dummy_lock, "tag: v0.2.1"
-    assert_includes dummy_lock, "recording_studio_stripe (0.38.0)"
+    assert_includes dummy_lock, "recording_studio_stripe (0.38.1)"
   end
 
   def test_billing_application_controller_protects_forgery_before_controller_auth
@@ -661,7 +661,14 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes card, "Collapse::Component"
     assert_includes card, 't("recording_studio.stripe.admin.plan_card.title")'
     assert_includes card, 't("recording_studio.stripe.admin.plan_card.extra_line")'
+    assert_includes card, 't("recording_studio.stripe.admin.plan_card.extra_line_help")'
     assert_includes card, 't("recording_studio.stripe.admin.plan_card.what_it_says")'
+    assert_includes card, 't("recording_studio.stripe.admin.plan_card.saved_line"'
+    assert_includes card, 't("recording_studio.stripe.admin.plan_card.add_line")'
+    assert_includes card, 't("recording_studio.stripe.admin.plan_card.new_line")'
+    assert_includes card, "FlatPack::Card::Component"
+    assert_includes card, "FlatPack::Fieldset::Component"
+    assert_includes card, "plan_card[extras]"
     refute_includes card, "Also show"
     refute_includes card, "label: \"Key\""
     assert_includes helper, "stripe_plan_card_open?"

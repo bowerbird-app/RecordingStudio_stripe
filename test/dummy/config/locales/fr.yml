@@ -374,8 +374,11 @@ fr:
           hide_aria: À propos du masquage des lignes
           custom_order: Ordre personnalisé
           custom_order_help: Une ligne par rangée. Laissez vide pour l’ordre par défaut.
-          extra_line: Ligne en plus
-          extra_line_help: Quelque chose que la carte doit mentionner même sans débloquer une fonctionnalité.
-          what_it_says: Ce que ça dit
+          extra_line: Lignes personnalisées
+          extra_line_help: Puces en plus sur la carte tarifaire, à côté des limites, de l’usage et des fonctions. Remplissez la rangée vide et enregistrez pour ajouter une ligne. Videz le texte d’une ligne et enregistrez pour la retirer.
+          what_it_says: Texte de la ligne
           what_it_says_placeholder: On vous rappelle aujourd’hui
-          icon_help: Vide, c’est une coche.
+          icon_help: Laissez vide pour une coche.
+          new_line: Nouvelle ligne
+          saved_line: "Ligne %{number}"
+          add_line: Ajouter une ligne
