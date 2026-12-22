@@ -12,6 +12,10 @@
 - FlatPack `>= 0.2.1` (admin product icon picker). This repo pins GitHub tag `v0.2.1` (`~> 0.2`). UsageMeter `limit: 0` and Button form submit still need `0.1.360` or newer, which `0.2.1` includes
 - Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
 
+## 0.38.1
+
+`0.38.1` does not add a Stripe migration. Customer `/plans`, `/billing`, `/billing/usage`, and not-configured pages no longer draw a hard-coded close control. Change plan and cancel still go back. Admin Pricing card extra bullets are Custom lines. Fill the blank row and save to add a line. Clear the text on a line and save to remove it. Field names stay `plan_card[extras]`.
+
 ## 0.38.0
 
 `0.38.0` does not add a Stripe migration. The admin product form picks the extra-line icon with `FlatPack::IconPicker`. Install FlatPack `0.2.1` or newer. FlatPack `0.1.x` no longer satisfies the gemspec. Reload Flatpack CSS and JavaScript so `flat-pack--icon-picker` loads. An importmap that pins Flatpack controllers with `pin_all_from` picks up the new file. An esbuild host that copied the register list adds `icon_picker_controller` and registers `flat-pack--icon-picker`.
