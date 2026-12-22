@@ -161,10 +161,18 @@ module RecordingStudioStripe
     def included_field_value(name)
       submitted = params.dig(:included, name)
       return submitted unless submitted.nil?
-      return unless defined?(@price) && @price
+      return unless defined?(@product) && @product
 
-      quantity = @price.included_quantity(name)
+      quantity = @product.included_quantity(name)
       quantity.positive? ? quantity.to_s : nil
+    end
+
+    def reset_field_value(name)
+      submitted = params.dig(:reset, name)
+      return submitted unless submitted.nil?
+      return "month" unless defined?(@product) && @product
+
+      @product.reset_period(name)
     end
 
     def stripe_plan_card_open?(product)

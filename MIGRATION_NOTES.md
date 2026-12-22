@@ -12,6 +12,20 @@
 - FlatPack `>= 0.2.1` (admin product icon picker). This repo pins GitHub tag `v0.2.1` (`~> 0.2`). UsageMeter `limit: 0` and Button form submit still need `0.1.360` or newer, which `0.2.1` includes
 - Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
 
+## Unreleased
+
+Recurring meter allowances move from the Price to the Product. Set `included_<meter>` and `reset_<meter>` (`week`, `month`, or `year`) on each plan Product. Blank `reset_<meter>` with a positive include defaults to `month`. Monthly and yearly Prices on that Product share the include. Unused included amounts do not roll into the next reset window.
+
+`config.meters` starts empty. Declare only the meters this host uses. The old `ai_tokens` and `api_calls` defaults are gone.
+
+One-off packs stay on the Price. Set optional `expiry_days` (default 365). Copy the new migration and run it:
+
+```text
+20261222120000_add_expiry_and_usage_to_recording_studio_stripe_allowance_purchases
+```
+
+That adds `expires_at` and `used_quantity` on `recording_studio_stripe_allowance_purchases`. Existing packs get `expires_at` of `purchased_at` plus 365 days. `spend` burns the current window’s included amount first, then unexpired packs oldest `expires_at` first.
+
 ## 0.38.1
 
 `0.38.1` does not add a Stripe migration. Customer `/plans`, `/billing`, `/billing/usage`, and not-configured pages no longer draw a hard-coded close control. Change plan and cancel still go back. Admin Pricing card extra bullets are Custom lines. Fill the blank row and save to add a line. Clear the text on a line and save to remove it. Field names stay `plan_card[extras]`.

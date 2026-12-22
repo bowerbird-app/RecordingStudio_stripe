@@ -14,8 +14,8 @@ RecordingStudioStripe.configure do |config|
   # Stripe keys: ENV first, then Rails credentials stripe.secret_key /
   # stripe.publishable_key / stripe.webhook_secret. Dummy tests clear them
   # after boot so local mode stays available without keys.
-  # Named usage counters. Defaults are ai_tokens and api_calls.
-  # Add your own, then set included_<name> on each plan Price.
+  # Named usage counters. Declare only the meters this host uses.
+  # Then set included_<name> and reset_<name> on each plan Product.
   # icon and plan_line are for the public plan card. %{quantity} is shortened (1m, 10k).
   config.meters = {
     "ai_tokens" => { "label" => "AI tokens", "icon" => "sparkles", "unit" => "tokens" },

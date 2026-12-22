@@ -100,7 +100,7 @@ en:
       usage:
         title: Usage
         resets_when_paid: Usage resets when a paid period starts.
-        resets_each_period: Included amounts reset with each paid period.
+        resets_each_period: Included amounts reset on each meter’s own window.
         resets_on: "Resets on %{date}."
         empty_title: Nothing to count yet
         empty_description: Meters show up once staff add them.
@@ -195,6 +195,7 @@ en:
         notices:
           price_live: Price is live.
           included_amounts_saved: Included amounts are saved.
+          pack_saved: Pack is saved.
           product_on_catalogue: "%{name} is on the catalogue."
           product_saved: "%{name} is saved."
           complimentary_created: "%{name} is a complimentary plan."
@@ -288,6 +289,13 @@ en:
           kind_pack: Extra pack
           this_plan: This plan
           what_they_get: What they get
+          included: "Included %{label}"
+          included_with_unit: "Included %{label} (%{unit})"
+          included_help: Blank means none. Monthly and yearly share this number.
+          reset: Resets
+          reset_week: Week
+          reset_month: Month
+          reset_year: Year
           display_title: Display title
           display_title_help: Optional. Leave blank to use the Stripe product name.
           subtitle_placeholder: For small teams
@@ -299,7 +307,7 @@ en:
           new_subtitle_for: "For %{name}."
           new_subtitle_attach: Attach this Price to a Product.
           edit_title: Edit Price
-          edit_subtitle: Stripe keeps the amount. You can change included usage.
+          edit_subtitle: Stripe keeps the amount. You can change the pack.
           amount_cents: Amount in cents
           currency: Currency
           interval: Interval
@@ -310,6 +318,8 @@ en:
           included: "Included %{label}"
           included_with_unit: "Included %{label} (%{unit})"
           allowance_quantity: Allowance quantity
+          expiry_days: Days until this pack expires
+          expiry_help: Blank uses 365 days.
           create: Create Price
           save: Save Price
         trial:

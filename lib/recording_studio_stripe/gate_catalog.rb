@@ -69,7 +69,7 @@ module RecordingStudioStripe
       used = Hash.new { |hash, key| hash[key] = [] }
       products.each do |product|
         names.each do |name|
-          next unless product.prices.any? { |price| meter_on_price?(price, name) }
+          next unless meter_on_product?(product, name)
 
           used[name] << product.name
         end
@@ -103,9 +103,10 @@ module RecordingStudioStripe
       "#{definition.display_quantity(definition.no_plan_limit)} with no plan"
     end
 
-    def meter_on_price?(price, name)
-      price.included_quantity(name).positive? ||
-        (price.allowance_meter_name == name && price.allowance_quantity.positive?)
+    def meter_on_product?(product, name)
+      return true if product.included_quantity(name).positive?
+
+      product.prices.any? { |price| price.allowance_meter_name == name && price.allowance_quantity.positive? }
     end
 
     def config_hash(setting)

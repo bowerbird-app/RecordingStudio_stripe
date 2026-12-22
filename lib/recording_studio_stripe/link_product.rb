@@ -5,13 +5,15 @@ module RecordingStudioStripe
     include StripeRequest
 
     def self.call(stripe_id:, kind: nil, paywall_names: [], subscription_type: nil, limits: {}, plan_card: nil,
-                  trial_days: nil, trial_unit_amount: nil, listed: false, description: nil)
+                  included: {}, resets: {}, trial_days: nil, trial_unit_amount: nil, listed: false, description: nil)
       new(
         stripe_id: stripe_id,
         kind: kind,
         paywall_names: paywall_names,
         subscription_type: subscription_type,
         limits: limits,
+        included: included,
+        resets: resets,
         plan_card: plan_card,
         trial_days: trial_days,
         trial_unit_amount: trial_unit_amount,
@@ -20,13 +22,15 @@ module RecordingStudioStripe
       ).call
     end
 
-    def initialize(stripe_id:, kind:, paywall_names:, subscription_type:, limits:, plan_card:, trial_days:,
-                   trial_unit_amount:, listed:, description:)
+    def initialize(stripe_id:, kind:, paywall_names:, subscription_type:, limits:, included:, resets:, plan_card:,
+                   trial_days:, trial_unit_amount:, listed:, description:)
       @stripe_id = stripe_id.to_s
       @kind = kind
       @paywall_names = paywall_names
       @subscription_type = subscription_type
       @limits = limits
+      @included = included
+      @resets = resets
       @plan_card = plan_card
       @trial_days = trial_days
       @trial_unit_amount = trial_unit_amount
@@ -83,6 +87,7 @@ module RecordingStudioStripe
         metadata: metadata
       )
       product.assign_limits(@limits)
+      product.assign_meter_allowances(@included, @resets)
       product.assign_plan_card(@plan_card)
       product
     end
@@ -99,6 +104,7 @@ module RecordingStudioStripe
       data["kind"] = product.kind
       data["subscription_type"] = product.subscription_type
       product.limit_metadata.each { |key, value| data[key] = value }
+      product.meter_metadata.each { |key, value| data[key] = value }
       write_trial_metadata(product, data)
       Client.current.v1.products.update(product.stripe_id, { metadata: data })
     end

@@ -38,10 +38,24 @@ module RecordingStudioStripe
       metadata["plan_card"] = card if card.present?
 
       local = stringify(product.metadata)
-      %w[trial_days trial_unit_amount].each do |key|
+      keep_missing_keys(metadata, local, %w[trial_days trial_unit_amount])
+      keep_meter_keys(metadata, local)
+    end
+
+    def keep_missing_keys(metadata, local, keys)
+      keys.each do |key|
         next if metadata.key?(key)
 
         metadata[key] = local[key] if local[key].present?
+      end
+    end
+
+    def keep_meter_keys(metadata, local)
+      local.each do |key, value|
+        next unless key.start_with?("included_", "reset_")
+        next if metadata.key?(key)
+
+        metadata[key] = value if value.present?
       end
     end
 

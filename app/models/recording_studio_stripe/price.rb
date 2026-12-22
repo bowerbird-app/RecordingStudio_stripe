@@ -44,14 +44,11 @@ module RecordingStudioStripe
         if data["meter"].to_s == name.to_s
           data.delete("meter")
           data.delete("allowance")
+          data.delete("expiry_days")
           changed = true
         end
         price.update!(metadata: data) if changed
       end
-    end
-
-    def included_quantity(meter_name)
-      (metadata || {})["included_#{meter_name}"].to_i
     end
 
     def allowance_meter_name
@@ -60,6 +57,11 @@ module RecordingStudioStripe
 
     def allowance_quantity
       (metadata || {})["allowance"].to_i
+    end
+
+    def expiry_days
+      days = Integer((metadata || {})["expiry_days"], exception: false)
+      days&.positive? ? days : 365
     end
 
     def monthly_unit_amount

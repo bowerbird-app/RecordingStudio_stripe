@@ -107,7 +107,8 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     assert_equal 14, product.trial.days
     price = product.monthly_price
     assert_equal 2_900, price.unit_amount
-    assert_equal 1_000, price.included_quantity("credits")
+    assert_equal 1_000, product.included_quantity("credits")
+    assert_equal "month", product.reset_period("credits")
 
     stored = client.v1.products.retrieve(remote.id)
     metadata = stored.metadata.to_h.stringify_keys
@@ -288,7 +289,8 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     assert_equal "Stay local", product.card_subtitle
     assert_equal %w[generate_image], product.paywalls.pluck(:name)
     assert_equal 4_500, product.monthly_price.unit_amount
-    assert_equal 12_000, product.annual_price.included_quantity("credits")
+    assert_equal 1_000, product.included_quantity("credits")
+    assert_equal "month", product.reset_period("credits")
   end
 
   test "catalogue writes need admin when stripe is connected" do
@@ -329,7 +331,8 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
       kind: "plan",
       active: true,
       listed: true,
-      subscription_type: "studio"
+      subscription_type: "studio",
+      metadata: { "included_credits" => "500", "reset_credits" => "month" }
     )
     price = RecordingStudioStripe::Price.create!(
       stripe_id: "price_quartz_#{SecureRandom.hex(4)}",
@@ -338,7 +341,7 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
       currency: "usd",
       interval: "month",
       active: true,
-      metadata: { "included_credits" => "500" }
+      metadata: {}
     )
     quartz.assign_paywalls(%w[generate_image])
     quartz.assign_limits("press_kits" => 8)
@@ -401,7 +404,7 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
     switch_to_root!(@root)
     pro = RecordingStudioStripe::Product.find_by!(name: "Pro")
     price = pro.monthly_price
-    price.update!(metadata: price.metadata.merge("included_credits" => "1000"))
+    pro.update!(metadata: pro.metadata.merge("included_credits" => "1000", "reset_credits" => "month"))
     RecordingStudioStripe::ApplySubscription.call(root_recording: @root, price: price, email: @user.email)
     pro.update!(active: false)
 
@@ -543,7 +546,9 @@ class LinkedCatalogTest < ActionDispatch::IntegrationTest
       limits: { press_kits: 4 },
       trial_days: "14",
       trial_unit_amount: "100",
-      plan_card: { title: "  Remote team  ", subtitle: "For the remote team" }
+      plan_card: { title: "  Remote team  ", subtitle: "For the remote team" },
+      included: { credits: "1000" },
+      reset: { credits: "month" }
     }
     params[:listed] = listed if listed
     params[:kind] = kind if kind

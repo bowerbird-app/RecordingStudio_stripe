@@ -9,7 +9,7 @@ Recording Studio Stripe is mounted.
 7. Grant Accessible :admin on the workspace for anyone who should pay.
 8. Optional: set config.subscription_types so a workspace can hold one live plan per group.
 9. Optional: set config.limits so a plan can cap how many of a type exist. Put the number on the Product.
-10. Optional: set icon and plan_line on limits, meters, and paywalls for the public plan card.
+10. Optional: declare `config.meters`, then set `included_<name>` and `reset_<name>` on each plan Product. Set icon and plan_line on limits, meters, and paywalls for the public plan card.
 11. Optional: set config.current_actor and config.current_root_recording if those helpers are not already on the host.
 12. Set config.site_admin_recording for Stripe Admin forms. Missing or nil denies those screens.
 13. Optional: set Trial days and Trial amount in cents on a plan Product for a paid or $0 trial.

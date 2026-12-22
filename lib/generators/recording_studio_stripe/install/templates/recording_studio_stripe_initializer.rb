@@ -13,8 +13,8 @@ RecordingStudioStripe.configure do |config|
   # checkout, the portal, and admin sync. Set require_secrets = true, or
   # RECORDING_STUDIO_STRIPE_REQUIRE_SECRETS=1, to raise on a production boot.
   # Unsigned webhooks are accepted only in development or test local mode.
-  # Named usage counters. Defaults are ai_tokens and api_calls.
-  # Add your own, then set included_<name> on each plan Price.
+  # Named usage counters. The map starts empty. Declare only the meters this host uses.
+  # Then set included_<name> and reset_<name> on each plan Product.
   # icon and plan_line are for the public plan card. %{quantity} is shortened (1m, 10k).
   # config.meters = {
   #   "ai_tokens" => {

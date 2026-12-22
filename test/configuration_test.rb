@@ -72,9 +72,8 @@ class ConfigurationTest < Minitest::Test
     assert_equal 3.days, @configuration.prices_pending_max_hold
   end
 
-  def test_default_meters_are_ai_tokens_and_api_calls
-    assert_equal %w[ai_tokens api_calls], @configuration.meters.keys
-    assert_equal "AI tokens", @configuration.meters.fetch("ai_tokens").fetch("label")
+  def test_default_meters_are_empty
+    assert_equal({}, @configuration.meters)
   end
 
   def test_default_usage_costs_are_empty

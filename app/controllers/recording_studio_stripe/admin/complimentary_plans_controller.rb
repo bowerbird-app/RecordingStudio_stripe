@@ -52,7 +52,8 @@ module RecordingStudioStripe
           subscription_type: params[:subscription_type],
           paywall_names: Array(params[:paywall_names]),
           limits: plan_limits,
-          included: included_meters
+          included: included_meters,
+          resets: reset_meters
         }
       end
 
@@ -73,6 +74,12 @@ module RecordingStudioStripe
         return {} unless params[:included]
 
         params.require(:included).permit(*ComplimentaryPlanFields.meter_names).to_h
+      end
+
+      def reset_meters
+        return {} unless params[:reset]
+
+        params.require(:reset).permit(*ComplimentaryPlanFields.meter_names).to_h
       end
 
       def saved_notice(key, product)

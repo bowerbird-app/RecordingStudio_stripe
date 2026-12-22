@@ -42,6 +42,8 @@ module RecordingStudioStripe
         stripe_checkout_session_id: @stripe_checkout_session_id,
         stripe_payment_intent_id: @stripe_payment_intent_id,
         purchased_at: @purchased_at,
+        expires_at: @purchased_at + @price.expiry_days.days,
+        used_quantity: 0,
         subscription_type: SubscriptionTypes.normalize(@price.product&.subscription_type),
         status: AllowancePurchase::STATUS_ACTIVE
       )

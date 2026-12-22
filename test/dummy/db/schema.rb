@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -163,7 +163,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.bigint "credits_revoked", default: 0, null: false
     t.bigint "credit_shortfall", default: 0, null: false
     t.bigint "refunded_amount", default: 0, null: false
+    t.datetime "expires_at"
+    t.bigint "used_quantity", default: 0, null: false
     t.index ["customer_id"], name: "idx_on_customer_id_100eab8f3f"
+    t.index ["expires_at"], name: "idx_rs_stripe_allowance_expires_at"
     t.index ["meter_id"], name: "index_recording_studio_stripe_allowance_purchases_on_meter_id"
     t.index ["price_id"], name: "index_recording_studio_stripe_allowance_purchases_on_price_id"
     t.index ["root_recording_id", "meter_id", "purchased_at"], name: "idx_rs_stripe_allowance_root_meter_purchased"

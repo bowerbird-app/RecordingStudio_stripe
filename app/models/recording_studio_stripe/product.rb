@@ -6,6 +6,8 @@ module RecordingStudioStripe
 
     KINDS = %w[plan allowance].freeze
 
+    include ProductMeterAllowances
+
     has_many :prices, class_name: "RecordingStudioStripe::Price", dependent: :destroy
     has_many :product_paywalls, class_name: "RecordingStudioStripe::ProductPaywall", dependent: :delete_all
     has_many :paywalls, through: :product_paywalls, class_name: "RecordingStudioStripe::Paywall"

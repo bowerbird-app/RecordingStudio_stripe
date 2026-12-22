@@ -43,7 +43,8 @@ class ComplimentaryPlansTest < ActionDispatch::IntegrationTest
       assert_equal "usd", price.currency
       assert_equal "month", price.interval
       assert price.active?
-      assert_equal 2500, price.included_quantity("ai_tokens")
+      assert_equal 2500, product.included_quantity("ai_tokens")
+      assert_equal "month", product.reset_period("ai_tokens")
       assert_equal 4, product.limit_quantity("press_kits")
       assert_includes product.paywalls.map(&:name), "generate_image"
 
@@ -62,7 +63,7 @@ class ComplimentaryPlansTest < ActionDispatch::IntegrationTest
     also = with_stripe_boom do
       RecordingStudioStripe::CreateComplimentaryPlan.call(name: "Also free", subscription_type: "studio")
     end
-    assert_equal 80, product.monthly_price.included_quantity("ai_tokens")
+    assert_equal 80, product.included_quantity("ai_tokens")
     assert_equal 6, product.limit_quantity("press_kits")
     assert_equal %w[export_csv generate_image], product.paywalls.order(:name).pluck(:name)
     assert_nil product.stripe_id
@@ -73,7 +74,8 @@ class ComplimentaryPlansTest < ActionDispatch::IntegrationTest
   test "complimentary plans stay off plans and credit rates" do
     product = create_friends_plan
     product.update!(listed: true)
-    product.monthly_price.update!(unit_amount: 500, metadata: { "included_credits" => "100" })
+    product.update!(metadata: product.metadata.merge("included_credits" => "100", "reset_credits" => "month"))
+    product.monthly_price.update!(unit_amount: 500)
 
     switch_to_root!(@root)
     get "/plans"
@@ -328,7 +330,7 @@ class ComplimentaryPlansTest < ActionDispatch::IntegrationTest
     assert_response :redirect
     screen_plan = RecordingStudioStripe::Product.find_by!(name: "Screen plan")
     assert_nil screen_plan.stripe_id
-    assert_equal 15, screen_plan.monthly_price.included_quantity("ai_tokens")
+    assert_equal 15, screen_plan.included_quantity("ai_tokens")
 
     get "#{mount}/admin/complimentary_plans/#{product.id}/edit"
 
@@ -344,7 +346,7 @@ class ComplimentaryPlansTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :redirect
-    assert_equal 9, product.reload.monthly_price.included_quantity("ai_tokens")
+    assert_equal 9, product.reload.included_quantity("ai_tokens")
 
     get "#{mount}/admin/complimentary_grants/new"
 

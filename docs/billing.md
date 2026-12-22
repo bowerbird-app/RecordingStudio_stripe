@@ -30,7 +30,7 @@ Starter is one Product. Weekly, monthly, and yearly are Prices on that Product, 
 
 Cards sort cheapest first for the interval on the page. Groups follow the host’s `subscription_types` map order. Dummy Studio is Starter, Pro, then Team. Extra packs (one-time Prices) still sort cheapest first if a host lists them.
 
-Included usage lives on the Price, not the Product. Two Prices on Starter can include different amounts, though dummy uses the same numbers for month and year. Paywalls and standing limits live on the Product, so monthly and yearly Pro share the same features and the same press-kit cap.
+Included usage lives on the Product, with a reset period per meter (`week`, `month`, or `year`). Monthly and yearly Prices on Starter share that include. Unused included amounts do not roll into the next reset window. Paywalls and standing limits also live on the Product, so monthly and yearly Pro share the same features and the same press-kit cap.
 
 ## Paid trials
 
@@ -67,7 +67,7 @@ Customer chrome on `/plans`, `/billing`, `/billing/usage`, change, and cancel is
 `/plans` and `/pricing` cards are generated from those connections. They are not a handwritten bullet list.
 
 1. Standing caps on the Product (`limit_press_kits`)
-2. Included meters on the Price (`included_ai_tokens`)
+2. Included meters on the Product (`included_ai_tokens`)
 3. Paywalls ticked on the Product
 4. Optional extra lines on the Product (`metadata["plan_card"]`)
 
@@ -142,7 +142,7 @@ Existing rows get type `plan`. If you configure exactly one type, `AssignSubscri
 
 ## Meters
 
-A meter is a named counter the host records against. Defaults are `ai_tokens` and `api_calls`. The host replaces or extends that map:
+A meter is a named counter the host records against. The map starts empty. The host declares only the meters it uses:
 
 ```ruby
 RecordingStudioStripe.configure do |config|
@@ -160,7 +160,7 @@ The gem writes those rows on boot. Names come from this map only. DB-only meters
 account.billing.meter(:seats).record(1)
 ```
 
-A plan Price nominates how many of each meter it includes with `included_<meter_name>` metadata. Zero or missing means that meter is not part of the plan. The New Price form shows one included field per meter. Edit Price changes those amounts. Allowance packs name a meter and a quantity on a one-time Price (`meter`, `allowance`).
+A plan Product nominates how many of each meter it includes with `included_<meter_name>` metadata, and how often that include resets with `reset_<meter_name>` (`week`, `month`, or `year`). Blank reset with a positive include defaults to `month`. Zero or missing include means that meter is not part of the plan. The Product form shows one included field and one reset field per meter. Allowance packs name a meter, a quantity, and optional `expiry_days` on a one-time Price (`meter`, `allowance`, `expiry_days`). Blank expiry uses 365 days.
 
 ```ruby
 account.billing.line(:studio).meter(:ai_tokens).spend(1)
@@ -191,13 +191,14 @@ end
 
 `RecordingStudioStripe.usage_cost("web.brave")` returns `5`. Keys must be strings. Values must be positive integers. An unknown key raises `ArgumentError` and does not return zero. A bad assignment raises at configuration time and leaves the previous map in place.
 
-Included credits stay on the Price as `included_credits`. Two Prices on one Product can differ. A weekly Price can include 1,000 while the monthly Price includes 5,000. Plan cards read that through the meter plan line, so `included_credits` of 5000 with the plan line above reads "5k credits each period".
+Included credits stay on the Product as `included_credits`, with `reset_credits` for the window. Monthly and yearly Prices on that Product share the include. Plan cards read that through the meter plan line, so `included_credits` of 5000 with the plan line above reads "5k credits each period".
 
 A credit pack is an allowance Price.
 
 ```text
 meter = credits
 allowance = 5000
+expiry_days = 365
 ```
 
 `AllowanceCardComponent` renders that pack with the meter label, for example "+5k credits". Purchased credits keep the allowance Product's subscription type. A Pressbot pack does not add credits to Studio.
@@ -222,7 +223,7 @@ The balance is still the meter balance.
 remaining = included + purchased - usage
 ```
 
-`included` is the current Price. `purchased` is allowance packs for that subscription type. `usage` is the credits already recorded in that subscription period. `spend_usage` does not calculate remaining on its own. A spend that does not fit raises `MeterLimitReached` and writes nothing. The same idempotency key returns the first row and does not spend again. The key is unique for the workspace root, not for each meter or subscription line. Give each billable operation its own key, such as a request id. Reusing a key across lines or events returns the original usage row.
+`included` is the current Product. `purchased` is unexpired allowance packs for that subscription type. `usage` is the credits already recorded in the current reset window. `spend` burns the window’s included amount first, then unexpired packs oldest `expires_at` first. `spend_usage` does not calculate remaining on its own. A spend that does not fit raises `MeterLimitReached` and writes nothing. The same idempotency key returns the first row and does not spend again. The key is unique for the workspace root, not for each meter or subscription line. Give each billable operation its own key, such as a request id. Reusing a key across lines or events returns the original usage row.
 
 `billing.spend_usage` uses the one live plan that holds included credits or a purchased credit pack. A plan with no included credits still counts when that line has purchased credits. It raises `AmbiguousSubscriptionLine` when more than one live plan holds credits. When more than one subscription type is configured and no live plan holds credits, it raises `SubscriptionLineRequired` and does not spend an untyped balance. With one subscription type, the unscoped meter fallback remains. `billing.meter(:credits)` still prefers the live plan with the larger included amount. Use `billing.line` for weighted spends whenever two groups can both hold credits. The usage row stores that line's `subscription_type`, and the period is that line's current period. `usage_key`, `source_quantity`, and `credit_rate` are only valid on the `credits` meter. Passing them to another meter raises `ArgumentError`.
 
@@ -232,7 +233,7 @@ remaining = included + purchased - usage
 
 The credits card on `/billing/usage` uses the same `FlatPack::Billing::UsageMeter` as the other meters. The line is usage of included plus purchased, such as `63 of 100`. Over that total, the line keeps the real usage (`150 of 100`) and the bar is danger. When that total is 0, the card says none on this plan and does not draw a bar.
 
-Staff can open **Cents per credit** under the Stripe admin section. It divides each active credit price's amount by the credits that price grants, before tax and coupons. An annual plan divides by the credits included on that annual price. The cheapest price in a currency is marked. Other currencies are not part of that comparison. Prices on an archived Product stay out of that table. `CreditRates.rate_for(price)` still returns the rate, and the subscriber's included credits still come from the Price on their Subscription.
+Staff can open **Cents per credit** under the Stripe admin section. It divides each active credit price's amount by the credits that price grants, before tax and coupons. An annual plan with a monthly reset divides by twelve windows of the Product include. The cheapest price in a currency is marked. Other currencies are not part of that comparison. Prices on an archived Product stay out of that table. `CreditRates.rate_for(price)` still returns the rate, and the subscriber's included credits still come from the Product on their Subscription.
 
 ## Paywalls
 
@@ -361,13 +362,13 @@ Dummy seeds Starter at 3 press kits and a 50 MB file ceiling, Pro at 10 and 2 GB
 
 ## Remaining
 
-For that plan's subscription period:
+For that meter’s current reset window:
 
 ```text
 remaining = included + purchased - usage
 ```
 
-Included comes from Price metadata. Purchased comes from allowance packs bought from the start of that period’s calendar month through period end. Usage is what the app recorded for that plan group. Postgres takes an advisory lock around spend, standing count creates, and `with_capacity!` / `enforce!`. Other databases skip the lock. Standing limits are not part of that period math.
+Included comes from Product metadata. The window is anchored to the subscription’s `current_period_start`, stepping by week, month, or year to the slice that contains now, and clamped to the billing period when those dates exist. Complimentary plans and period-less subscriptions use the calendar week, month, or year. Unused included amounts do not roll into the next window. Purchased comes from active, unexpired packs that still have unused quantity. Usage is what the app recorded for that plan group in the current window. Postgres takes an advisory lock around spend, standing count creates, and `with_capacity!` / `enforce!`. Other databases skip the lock. Standing limits are not part of that window math.
 
 ## Plan changes
 

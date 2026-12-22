@@ -17,9 +17,22 @@ module RecordingStudioStripe
       pro.assign_paywalls(%w[generate_image])
       team.assign_paywalls(%w[generate_image])
       seed_studio_caps(starter, pro, team)
+      seed_studio_meters(starter, pro, team)
       seed_inbox_plans if typed?("inbox")
       RegisterPaywallActions.call
       seed_prices(starter, pro, team, tokens)
+    end
+
+    def seed_studio_meters(starter, pro, team)
+      assign_meters(starter, "ai_tokens" => 1_000_000, "api_calls" => 10_000)
+      assign_meters(pro, "ai_tokens" => 10_000_000, "api_calls" => 100_000)
+      assign_meters(team, "ai_tokens" => 50_000_000, "api_calls" => 500_000)
+    end
+
+    def assign_meters(product, included)
+      resets = included.keys.index_with { "month" }
+      product.assign_meter_allowances(included, resets)
+      product.save!
     end
 
     private
@@ -55,14 +68,14 @@ module RecordingStudioStripe
     end
 
     def seed_prices(starter, pro, team, tokens)
-      upsert_price(starter, 900, "month", { "included_ai_tokens" => "1000000", "included_api_calls" => "10000" })
-      upsert_price(starter, 9000, "year", { "included_ai_tokens" => "1000000", "included_api_calls" => "10000" })
-      upsert_price(pro, 2900, "month", { "included_ai_tokens" => "10000000", "included_api_calls" => "100000" })
-      upsert_price(pro, 29_000, "year", { "included_ai_tokens" => "10000000", "included_api_calls" => "100000" })
-      upsert_price(team, 7900, "month", { "included_ai_tokens" => "50000000", "included_api_calls" => "500000" })
-      upsert_price(team, 79_000, "year", { "included_ai_tokens" => "50000000", "included_api_calls" => "500000" })
-      upsert_price(tokens, 1000, nil, { "meter" => "ai_tokens", "allowance" => "5000000" })
-      upsert_price(tokens, 3000, nil, { "meter" => "ai_tokens", "allowance" => "20000000" })
+      upsert_price(starter, 900, "month", {})
+      upsert_price(starter, 9000, "year", {})
+      upsert_price(pro, 2900, "month", {})
+      upsert_price(pro, 29_000, "year", {})
+      upsert_price(team, 7900, "month", {})
+      upsert_price(team, 79_000, "year", {})
+      upsert_price(tokens, 1000, nil, { "meter" => "ai_tokens", "allowance" => "5000000", "expiry_days" => "365" })
+      upsert_price(tokens, 3000, nil, { "meter" => "ai_tokens", "allowance" => "20000000", "expiry_days" => "365" })
       offer_trial(pro)
     end
 
@@ -84,12 +97,15 @@ module RecordingStudioStripe
       assign_card(inbox, "For what people send")
       assign_card(inbox_plus, "For a busier inbox")
       assign_card(inbox_pro, "For the full inbox")
-      upsert_price(inbox, 2500, "month", { "included_api_calls" => "5000" })
-      upsert_price(inbox, 25_000, "year", { "included_api_calls" => "5000" })
-      upsert_price(inbox_plus, 5000, "month", { "included_api_calls" => "50000" })
-      upsert_price(inbox_plus, 50_000, "year", { "included_api_calls" => "50000" })
-      upsert_price(inbox_pro, 9000, "month", { "included_api_calls" => "200000" })
-      upsert_price(inbox_pro, 90_000, "year", { "included_api_calls" => "200000" })
+      assign_meters(inbox, "api_calls" => 5_000)
+      assign_meters(inbox_plus, "api_calls" => 50_000)
+      assign_meters(inbox_pro, "api_calls" => 200_000)
+      upsert_price(inbox, 2500, "month", {})
+      upsert_price(inbox, 25_000, "year", {})
+      upsert_price(inbox_plus, 5000, "month", {})
+      upsert_price(inbox_plus, 50_000, "year", {})
+      upsert_price(inbox_pro, 9000, "month", {})
+      upsert_price(inbox_pro, 90_000, "year", {})
     end
 
     def assign_card(product, subtitle, extras: nil)
@@ -111,7 +127,8 @@ module RecordingStudioStripe
       product.active = true
       product.listed = kind == "plan"
       product.subscription_type = type
-      product.metadata = { "kind" => kind, "subscription_type" => type }
+      kept = (product.metadata || {}).stringify_keys.slice("plan_card")
+      product.metadata = { "kind" => kind, "subscription_type" => type }.merge(kept)
       product.save!
       product
     end

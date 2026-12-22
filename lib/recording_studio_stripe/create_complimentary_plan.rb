@@ -2,24 +2,27 @@
 
 module RecordingStudioStripe
   class CreateComplimentaryPlan
-    def self.call(name:, description: nil, subscription_type: nil, paywall_names: [], limits: {}, included: {})
+    def self.call(name:, description: nil, subscription_type: nil, paywall_names: [], limits: {}, included: {},
+                  resets: {})
       new(
         name: name,
         description: description,
         subscription_type: subscription_type,
         paywall_names: paywall_names,
         limits: limits,
-        included: included
+        included: included,
+        resets: resets
       ).call
     end
 
-    def initialize(name:, description:, subscription_type:, paywall_names:, limits:, included:)
+    def initialize(name:, description:, subscription_type:, paywall_names:, limits:, included:, resets:)
       @name = name
       @description = description
       @subscription_type = subscription_type
       @paywall_names = paywall_names
       @limits = limits
       @included = included
+      @resets = resets
     end
 
     def call
@@ -55,6 +58,7 @@ module RecordingStudioStripe
         metadata: { "kind" => "plan", "subscription_type" => type }
       )
       product.assign_limits(@limits)
+      product.assign_meter_allowances(@included, @resets)
       product
     end
 
@@ -66,7 +70,7 @@ module RecordingStudioStripe
         currency: "usd",
         interval: "month",
         active: true,
-        metadata: ComplimentaryPlanFields.included_metadata(@included)
+        metadata: {}
       )
     end
   end

@@ -59,13 +59,17 @@ class CreditRatesAdminTest < ActionDispatch::IntegrationTest
   private
 
   def plan(name:, unit_amount:, credits:, metadata: nil, kind: "plan")
+    product_metadata = {}
+    product_metadata["included_credits"] = credits.to_s if credits && kind == "plan" && metadata.nil?
+    product_metadata["reset_credits"] = "month" if product_metadata["included_credits"]
     product = RecordingStudioStripe::Product.create!(
       stripe_id: "prod_#{SecureRandom.hex(6)}",
       name: name,
       kind: kind,
-      subscription_type: "studio"
+      subscription_type: "studio",
+      metadata: product_metadata
     )
-    data = metadata || { "included_credits" => credits.to_s }
+    data = metadata || {}
     RecordingStudioStripe::Price.create!(
       stripe_id: "price_#{SecureRandom.hex(6)}",
       product: product,

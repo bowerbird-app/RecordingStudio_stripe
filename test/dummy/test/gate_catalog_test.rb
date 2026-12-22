@@ -50,8 +50,9 @@ class GateCatalogTest < ActiveSupport::TestCase
     )
     starter.save!
 
+    starter.update!(metadata: starter.metadata.merge("included_seats" => "3", "reset_seats" => "month"))
     price = starter.monthly_price
-    price.update!(metadata: price.metadata.merge("included_seats" => "3", "meter" => "seats", "allowance" => "9"))
+    price.update!(metadata: price.metadata.merge("meter" => "seats", "allowance" => "9"))
 
     usage = RecordingStudioStripe::UsageEntry.create!(
       root_recording_id: SecureRandom.uuid,
@@ -77,8 +78,9 @@ class GateCatalogTest < ActiveSupport::TestCase
     refute_includes Array(starter.plan_card_settings["hide"]), "meter:seats"
     refute_includes Array(starter.plan_card_settings["hide"]), "paywall:share_link"
     refute_includes Array(starter.plan_card_settings["order"]), "meter:seats"
+    refute starter.reload.metadata.key?("included_seats")
+    refute starter.metadata.key?("reset_seats")
     metadata = starter.monthly_price.reload.metadata
-    refute metadata.key?("included_seats")
     refute_equal "seats", metadata["meter"]
     refute metadata.key?("allowance")
     assert_nil RecordingStudioStripe::Paywall.named("share_link")
