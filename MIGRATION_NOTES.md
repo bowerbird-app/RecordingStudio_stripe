@@ -12,6 +12,10 @@
 - FlatPack `>= 0.2.1` (admin product icon picker). This repo pins GitHub tag `v0.2.1` (`~> 0.2`). UsageMeter `limit: 0` and Button form submit still need `0.1.360` or newer, which `0.2.1` includes
 - Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
 
+## 0.38.0
+
+`0.38.0` does not add a Stripe migration. The admin product form picks the extra-line icon with `FlatPack::IconPicker`. Install FlatPack `0.2.1` or newer. FlatPack `0.1.x` no longer satisfies the gemspec. Reload Flatpack CSS and JavaScript so `flat-pack--icon-picker` loads. An importmap that pins Flatpack controllers with `pin_all_from` picks up the new file. An esbuild host that copied the register list adds `icon_picker_controller` and registers `flat-pack--icon-picker`.
+
 ## 0.37.0
 
 `0.37.0` does not add a migration. A limit `unit` can be any non-blank string. `"bytes"` still prints human sizes. Any other unit is a label, such as `minutes`. Admin shows that label on the limit field. When the unit is `"bytes"`, Admin shows a number and a B, KB, MB, or GB picker (1024-based). The Product still stores `limit_<name>` as an integer byte count. A caller that posts `limits[name]` with no `limit_units[name]` still stores that integer as bytes.
