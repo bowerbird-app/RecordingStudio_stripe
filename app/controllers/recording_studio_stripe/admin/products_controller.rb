@@ -5,6 +5,7 @@ module RecordingStudioStripe
     class ProductsController < BaseController
       include LinkForm
       include ProductMeterParams
+      include ProductPreview
 
       helper_method :linking_stripe?, :stripe_product_options
 

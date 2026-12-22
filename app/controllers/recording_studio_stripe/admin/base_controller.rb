@@ -27,8 +27,12 @@ module RecordingStudioStripe
         CatalogueAccess.allowed?(
           actor: current_admin_actor,
           controller: self,
-          role: CatalogueAccess.role_for(request)
+          role: catalogue_access_role
         )
+      end
+
+      def catalogue_access_role
+        CatalogueAccess.role_for(request)
       end
 
       def catalogue_writes_allowed?

@@ -20,11 +20,11 @@
 <% end %>
 
 <div class="flex w-full flex-col gap-6">
-  <%= form_with url: recording_studio_stripe.admin_product_path(@product), method: :patch, local: true, class: "flex max-w-xl flex-col gap-6" do %>
+  <%= form_with url: recording_studio_stripe.admin_product_path(@product), method: :patch, local: true, class: "flex w-full flex-col gap-6" do %>
     <% if @product.plan? %>
       <%= render FlatPack::Tabs::Component.new(default_tab: 0, variant: :underline) do |tabs| %>
         <% tabs.tab(label: t("recording_studio.stripe.admin.products.tab_name"), id: "name") do %>
-          <div class="flex flex-col gap-4">
+          <div class="flex max-w-xl flex-col gap-4">
             <%= render FlatPack::TextInput::Component.new(
               name: "name",
               label: t("recording_studio.stripe.admin.common.name"),
@@ -50,7 +50,7 @@
         <% end %>
 
         <% tabs.tab(label: t("recording_studio.stripe.admin.products.tab_features"), id: "features") do %>
-          <div class="flex flex-col gap-4">
+          <div class="flex max-w-xl flex-col gap-4">
             <%= render "paywalls" %>
             <%= render "limits" %>
             <%= render "meters" %>
@@ -58,31 +58,40 @@
         <% end %>
 
         <% tabs.tab(label: t("recording_studio.stripe.admin.products.tab_trial"), id: "trial") do %>
-          <%= render "trial", show_heading: false %>
+          <div class="max-w-xl">
+            <%= render "trial", show_heading: false %>
+          </div>
         <% end %>
 
         <% tabs.tab(label: t("recording_studio.stripe.admin.products.tab_display"), id: "display") do %>
-          <div class="flex flex-col gap-4">
-            <%= render FlatPack::TextInput::Component.new(
-              name: "plan_card[title]",
-              label: t("recording_studio.stripe.admin.products.display_title"),
-              value: @product.card_title,
-              placeholder: @product.name,
-              help_text: t("recording_studio.stripe.admin.products.display_title_help")
-            ) %>
-            <%= render FlatPack::TextInput::Component.new(
-              name: "plan_card[subtitle]",
-              label: t("recording_studio.stripe.admin.common.subtitle"),
-              value: @product.card_subtitle,
-              placeholder: t("recording_studio.stripe.admin.products.subtitle_placeholder"),
-              help_text: t("recording_studio.stripe.admin.products.subtitle_help")
-            ) %>
-            <%= render "plan_card", show_collapse: false %>
-          </div>
+          <%= render FlatPack::Grid::Component.new(cols: 2, gap: :lg, align: :start, class: "w-full") do |grid| %>
+            <% grid.with_item do %>
+              <div class="flex max-w-xl flex-col gap-4">
+                <%= render FlatPack::TextInput::Component.new(
+                  name: "plan_card[title]",
+                  label: t("recording_studio.stripe.admin.products.display_title"),
+                  value: @product.card_title,
+                  placeholder: @product.name,
+                  help_text: t("recording_studio.stripe.admin.products.display_title_help")
+                ) %>
+                <%= render FlatPack::TextInput::Component.new(
+                  name: "plan_card[subtitle]",
+                  label: t("recording_studio.stripe.admin.common.subtitle"),
+                  value: @product.card_subtitle,
+                  placeholder: t("recording_studio.stripe.admin.products.subtitle_placeholder"),
+                  help_text: t("recording_studio.stripe.admin.products.subtitle_help")
+                ) %>
+                <%= render "plan_card", show_collapse: false %>
+              </div>
+            <% end %>
+            <% grid.with_item do %>
+              <%= render "card_preview", product: @product %>
+            <% end %>
+          <% end %>
         <% end %>
       <% end %>
     <% else %>
-      <div class="flex flex-col gap-4">
+      <div class="flex max-w-xl flex-col gap-4">
         <%= render FlatPack::TextInput::Component.new(
           name: "name",
           label: t("recording_studio.stripe.admin.common.name"),
@@ -98,12 +107,14 @@
       </div>
     <% end %>
     <% if catalogue_writes_allowed? %>
-      <%= render FlatPack::Button::Component.new(
-        text: t("recording_studio.stripe.admin.common.save"),
-        style: :primary,
-        size: :md,
-        type: "submit"
-      ) %>
+      <div class="max-w-xl">
+        <%= render FlatPack::Button::Component.new(
+          text: t("recording_studio.stripe.admin.common.save"),
+          style: :primary,
+          size: :md,
+          type: "submit"
+        ) %>
+      </div>
     <% end %>
   <% end %>
 </div>

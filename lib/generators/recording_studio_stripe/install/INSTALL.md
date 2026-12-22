@@ -23,4 +23,6 @@ If you use Tailwind, rebuild:
 
 If your layout does not yield :head, link recording_studio_stripe/button after Flatpack.
 
+The engine registers the plan-card preview Stimulus controller on importmap.
+
 ===============================================================================

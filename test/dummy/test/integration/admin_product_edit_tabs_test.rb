@@ -54,6 +54,10 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
     refute_select "[data-controller='flat-pack--collapse']"
     assert_includes response.body, "Hide on the card"
     assert_includes response.body, "Custom lines"
+    refute_includes response.body, "Plans page"
+    assert_select "turbo-frame#plan-card-preview"
+    assert_select "[data-controller='recording-studio-stripe--plan-card-preview']"
+    assert_select "turbo-frame#plan-card-preview button[disabled]", text: "Choose plan"
   end
 
   test "saving a plan writes fields from every tab in one request" do
@@ -103,6 +107,7 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
     assert_select "input[name=listed]"
     refute_select "input[name='plan_card[title]']"
     refute_select "input[name=trial_days]"
+    refute_select "turbo-frame#plan-card-preview"
     assert_select "button[type=submit]", text: "Save"
   end
 

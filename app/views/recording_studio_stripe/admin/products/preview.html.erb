@@ -1,0 +1,9 @@
+<%= turbo_frame_tag "plan-card-preview", data: { recording_studio_stripe__plan_card_preview_target: "frame" } do %>
+  <%= render RecordingStudioStripe::PlanCardComponent.new(
+    product: @preview_product,
+    interval: @interval,
+    subscription: nil,
+    density: :cards,
+    preview: true
+  ) %>
+<% end %>
