@@ -661,7 +661,9 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes edit, "register_page_nav"
     assert_includes edit, "sync_admin_product_path"
     assert_includes edit, 't("recording_studio.stripe.admin.common.save")'
+    assert_includes edit, "show_collapse: false"
     assert_includes new_view, "recording_studio.stripe.admin.products.new_title"
+    refute_includes new_view, "show_collapse: false"
     assert_includes new_view, 't("recording_studio.stripe.admin.products.kind_label")'
     assert_includes card, "Collapse::Component"
     assert_includes card, 't("recording_studio.stripe.admin.plan_card.title")'

@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Admin plan Product edit splits into four FlatPack tabs (Name, Features, Trial, Display) inside one Save form. The Trial tab drops the Paid trial heading. New plan still shows that heading. Pack Product edit stays a short form. Sync from Stripe moves from under Save to a POST in the top nav.
+- Admin plan Product edit splits into four FlatPack tabs (Name, Features, Trial, Display) inside one Save form. The Trial tab drops the Paid trial heading. New plan still shows that heading. The Display tab shows the pricing card fields directly. New plan still keeps those fields in a Pricing card disclosure. Pack Product edit stays a short form. Sync from Stripe moves from under Save to a POST in the top nav.
 
 ## [0.39.0] - 2026-12-22
 

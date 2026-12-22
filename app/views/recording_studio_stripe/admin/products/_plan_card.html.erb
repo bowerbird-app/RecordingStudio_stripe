@@ -4,11 +4,7 @@
   <% hidden = Array(settings["hide"]) %>
   <% extras = stripe_plan_card_extra_rows(settings) %>
   <% saved_extra_count = extras.count { |extra| extra["text"].present? } %>
-  <%= render FlatPack::Collapse::Component.new(
-    id: "pricing-card",
-    title: t("recording_studio.stripe.admin.plan_card.title"),
-    open: stripe_plan_card_open?(@product)
-  ) do %>
+  <% plan_card_fields = capture do %>
     <%= render FlatPack::Collection::Component.new(as: :list, layout: :stack, gap: :md) do |stack| %>
       <% stack.with_item do %>
         <%= render FlatPack::SectionTitle::Component.new(
@@ -94,5 +90,16 @@
         <% end %>
       <% end %>
     <% end %>
+  <% end %>
+  <% if local_assigns.fetch(:show_collapse, true) %>
+    <%= render FlatPack::Collapse::Component.new(
+      id: "pricing-card",
+      title: t("recording_studio.stripe.admin.plan_card.title"),
+      open: stripe_plan_card_open?(@product)
+    ) do %>
+      <%= plan_card_fields %>
+    <% end %>
+  <% else %>
+    <%= plan_card_fields %>
   <% end %>
 <% end %>

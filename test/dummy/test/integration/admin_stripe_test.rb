@@ -147,6 +147,7 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "What they get"
     assert_includes response.body, "Press kits"
     assert_includes response.body, "Pricing card"
+    assert_select "[data-controller='flat-pack--collapse']"
     assert_includes response.body, "Hide on the card"
     assert_includes response.body, "Custom lines"
     assert_includes response.body, "Extra bullets on the pricing card, next to the limits, usage, and features."
@@ -415,7 +416,8 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Features"
     assert_includes response.body, "Trial"
     assert_includes response.body, "Display"
-    assert_includes response.body, "Pricing card"
+    refute_includes response.body, "Pricing card"
+    refute_select "[data-controller='flat-pack--collapse']"
     assert_includes response.body, "Hide on the card"
     assert_includes response.body, "Custom lines"
     assert_includes response.body, "New line"
@@ -430,7 +432,6 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "On the plan card"
     refute_includes response.body, "Save Product"
     refute_includes response.body, "Someone picks up the phone"
-    assert_select "[data-controller='flat-pack--collapse'] [aria-expanded='false']"
 
     patch RecordingStudioStripe.configuration.mount_path + "/admin/products/#{starter.id}", params: {
       name: "Starter",
@@ -473,7 +474,8 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Add a new line"
     assert_includes response.body, "Line text"
     refute_includes response.body, "New line"
-    assert_select "[data-controller='flat-pack--collapse'] [aria-expanded='true']"
+    refute_includes response.body, "Pricing card"
+    refute_select "[data-controller='flat-pack--collapse']"
     assert_select "fieldset legend", text: "Line 1"
     assert_select "fieldset legend", text: "Add a new line"
     assert_select "input[name='plan_card[extras][0][text]']"
