@@ -54,7 +54,7 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
     refute_select "[data-controller='flat-pack--collapse']"
     assert_includes response.body, "Hide on the card"
     assert_includes response.body, "Custom lines"
-    assert_includes response.body, "Plans page"
+    refute_includes response.body, "Plans page"
     assert_select "turbo-frame#plan-card-preview"
     assert_select "[data-controller='recording-studio-stripe--plan-card-preview']"
     assert_select "turbo-frame#plan-card-preview button[disabled]", text: "Choose plan"
@@ -108,7 +108,6 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
     refute_select "input[name='plan_card[title]']"
     refute_select "input[name=trial_days]"
     refute_select "turbo-frame#plan-card-preview"
-    refute_includes response.body, "Plans page"
     assert_select "button[type=submit]", text: "Save"
   end
 

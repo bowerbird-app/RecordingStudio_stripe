@@ -1,16 +1,10 @@
 <% preview_product = local_assigns.fetch(:product) %>
 <% interval = local_assigns[:interval].presence || RecordingStudioStripe::PlanIntervals.choose([preview_product], "month") %>
 <div
-  class="flex flex-col gap-3 md:sticky md:top-24"
+  class="md:sticky md:top-24"
   data-controller="recording-studio-stripe--plan-card-preview"
   data-recording-studio-stripe--plan-card-preview-url-value="<%= recording_studio_stripe.preview_admin_product_path(@product) %>"
 >
-  <%= render FlatPack::SectionTitle::Component.new(
-    title: t("recording_studio.stripe.admin.plan_card.preview_title"),
-    size: :sm,
-    spacing: :none,
-    level: :h3
-  ) %>
   <%= turbo_frame_tag "plan-card-preview", data: { recording_studio_stripe__plan_card_preview_target: "frame" } do %>
     <%= render RecordingStudioStripe::PlanCardComponent.new(
       product: preview_product,
