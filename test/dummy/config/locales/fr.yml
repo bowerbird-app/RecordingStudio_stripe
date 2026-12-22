@@ -387,9 +387,10 @@ fr:
           lines_tooltip: Glissez pour changer l’ordre. Tapez sur une ligne pour la reformuler. Cochez Masquer pour la retirer de la carte. L’offre l’inclut toujours.
           lines_aria: À propos des lignes de la carte
           move_line: "Déplacer %{line}"
-          line_text_aria: "Texte de la carte pour %{line}"
           hide_line: Masquer
           hide_line_aria: "Masquer %{line}"
+          custom_line: Ligne personnalisée
+          custom_line_numbered: "Ligne personnalisée %{number}"
           extra_line: Lignes personnalisées
           extra_line_help: Puces en plus sur la carte tarifaire, à côté des limites, de l’usage et des fonctions. Remplissez la rangée vide et enregistrez pour ajouter une ligne. Videz le texte d’une ligne et enregistrez pour la retirer.
           what_it_says: Texte de la ligne

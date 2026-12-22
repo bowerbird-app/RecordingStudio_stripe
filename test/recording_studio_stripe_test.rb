@@ -685,6 +685,7 @@ class RecordingStudioStripeTest < Minitest::Test
     refute_includes card, "orderable_url"
     assert_includes card, "plan_card[order][]"
     assert_includes card, "plan_card[labels]"
+    assert_includes card, "label: row.source"
     assert_includes card, "PlanCardRows.for"
     refute_includes card, "TextArea::Component"
     refute_includes card, "<button"

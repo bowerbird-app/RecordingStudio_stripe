@@ -14,9 +14,9 @@
 
 ## 0.39.3
 
-`0.39.3` does not add a Stripe migration. Admin plan Product Display and the new plan Pricing card edit card lines in one Card lines list. Each row reorders, hides, or rewords one line. `plan_card` metadata gains an optional `labels` hash of line key to custom text. Saved cards without it read as before. The form posts `plan_card[order][]` in list order. The old newline `plan_card[order]` text is still accepted and stored as the same `order` array.
+`0.39.3` does not add a Stripe migration. Admin plan Product Display and the new plan Pricing card edit card lines in one Card lines list. Each row shows the source name above the field, then reorders, hides, or rewords that line. `plan_card` metadata gains an optional `labels` hash of line key to custom text. Saved cards without it read as before. The form posts `plan_card[order][]` in list order. The old newline `plan_card[order]` text is still accepted and stored as the same `order` array.
 
-Hosts that overrode Admin `_plan_card` should switch to the list. Its fields are `plan_card[order][]`, `plan_card[hide][]`, and `plan_card[labels][<key>]`. Locale keys `plan_card.hide_heading`, `hide_tooltip`, `hide_aria`, `custom_order`, and `custom_order_help` are gone. Use `lines_heading`, `lines_tooltip`, `lines_aria`, `move_line`, `line_text_aria`, `hide_line`, and `hide_line_aria`.
+Hosts that overrode Admin `_plan_card` should switch to the list. Its fields are `plan_card[order][]`, `plan_card[hide][]`, and `plan_card[labels][<key>]`. Locale keys `plan_card.hide_heading`, `hide_tooltip`, `hide_aria`, `custom_order`, and `custom_order_help` are gone. Use `lines_heading`, `lines_tooltip`, `lines_aria`, `move_line`, `hide_line`, `hide_line_aria`, `custom_line`, and `custom_line_numbered`.
 
 ## 0.39.2
 

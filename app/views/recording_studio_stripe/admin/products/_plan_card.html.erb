@@ -40,13 +40,14 @@
             <% line_rows.each do |row| %>
               <%= render FlatPack::List::Item.new(
                 id: "plan-card-line-#{row.key.parameterize}",
+                title: (row.source if row.extra?),
                 leading: render(FlatPack::Button::Component.new(
                   icon: "bars-3",
                   icon_only: true,
                   style: :ghost,
                   size: :sm,
                   aria: {
-                    label: t("recording_studio.stripe.admin.plan_card.move_line", line: row.text),
+                    label: t("recording_studio.stripe.admin.plan_card.move_line", line: row.source),
                     keyshortcuts: "ArrowUp ArrowDown"
                   },
                   data: { plan_card_line_handle: true }
@@ -56,7 +57,7 @@
                   value: row.key,
                   checked: row.hidden,
                   label: t("recording_studio.stripe.admin.plan_card.hide_line"),
-                  aria: { label: t("recording_studio.stripe.admin.plan_card.hide_line_aria", line: row.text) }
+                  aria: { label: t("recording_studio.stripe.admin.plan_card.hide_line_aria", line: row.source) }
                 ))
               ) do %>
                 <%= hidden_field_tag "plan_card[order][]", row.key, id: nil %>
@@ -65,9 +66,9 @@
                 <% else %>
                   <%= render FlatPack::TextInput::Component.new(
                     name: "plan_card[labels][#{row.key}]",
+                    label: row.source,
                     value: row.label,
-                    placeholder: row.text,
-                    aria: { label: t("recording_studio.stripe.admin.plan_card.line_text_aria", line: row.text) }
+                    placeholder: row.text
                   ) %>
                 <% end %>
               <% end %>

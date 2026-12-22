@@ -52,6 +52,8 @@ class PlanCardRowsTest < Minitest::Test
                  rows.map(&:key)
     assert_equal ["3 press kits", "1m ai tokens", "10k api calls", "Generate an image", "Export a CSV"],
                  rows.map(&:text)
+    assert_equal ["Press kits", "AI tokens", "API calls", "Generate an image", "Export a CSV"],
+                 rows.map(&:source)
   end
 
   def test_saved_order_ranks_first_and_the_rest_keep_card_order
@@ -75,6 +77,7 @@ class PlanCardRowsTest < Minitest::Test
 
     assert_equal "Room for three press kits", rows.fetch("limit:press_kits").label
     assert_equal "3 press kits", rows.fetch("limit:press_kits").text
+    assert_equal "Press kits", rows.fetch("limit:press_kits").source
     assert_nil rows.fetch("meter:ai_tokens").label
   end
 
@@ -84,14 +87,26 @@ class PlanCardRowsTest < Minitest::Test
 
     assert_equal "extra:priority", rows.first.key
     assert_equal "Someone picks up the phone", rows.first.text
+    assert_equal "Custom line", rows.first.source
     assert_predicate rows.first, :extra?
     refute_predicate rows.second, :extra?
+  end
+
+  def test_several_custom_lines_are_numbered
+    extras = [
+      { "key" => "priority", "text" => "Someone picks up the phone" },
+      { "key" => "studio", "text" => "A room is held for you" }
+    ]
+    rows = rows_for(product(card: { "extras" => extras })).select(&:extra?)
+
+    assert_equal ["Custom line 1", "Custom line 2"], rows.map(&:source)
   end
 
   def test_a_new_plan_lists_every_line_by_name
     rows = RecordingStudioStripe::PlanCardRows.for(product: nil, subscription_type: "studio")
 
     assert_equal ["Press kits", "AI tokens", "API calls", "Generate an image", "Export a CSV"], rows.map(&:text)
+    assert_equal rows.map(&:text), rows.map(&:source)
     assert(rows.none?(&:hidden))
     assert(rows.all? { |row| row.label.nil? })
   end

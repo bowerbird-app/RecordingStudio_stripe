@@ -84,14 +84,19 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
     assert_includes keys, "paywall:generate_image"
 
     assert_select "#{list} > li#plan-card-line-meter-api_calls" do
-      assert_select "button[data-plan-card-line-handle][aria-label='Move 10k api calls']"
+      assert_select "button[data-plan-card-line-handle][aria-label='Move API calls']"
+      assert_select "label", text: "API calls"
       assert_select "input[type=checkbox][name='plan_card[hide][]'][value='meter:api_calls'][checked]"
       assert_select "input[name='plan_card[labels][meter:api_calls]'][placeholder='10k api calls']"
     end
     assert_select "#{list} > li#plan-card-line-limit-press_kits" do
+      assert_select "label", text: "Press kits"
       assert_select "input[type=checkbox][name='plan_card[hide][]'][value='limit:press_kits']:not([checked])"
       assert_select "input[name='plan_card[labels][limit:press_kits]'][placeholder='3 press kits']" \
                     "[value='Room for three press kits']"
+    end
+    assert_select "#{list} > li#plan-card-line-limit-max_file_bytes" do
+      assert_select "label", text: "Max file size"
     end
   end
 
@@ -104,6 +109,8 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
       assert_select "input[type=hidden][name='plan_card[order][]'][value='extra:priority']"
       assert_select "input[type=checkbox][name='plan_card[hide][]'][value='extra:priority']"
       assert_select "input[name='plan_card[labels][extra:priority]']", count: 0
+      assert_select ".fp-list-item-title", text: "Custom line"
+      assert_includes response.body, "Someone picks up the phone"
     end
     assert_select "input[name='plan_card[extras][0][text]'][value='Someone picks up the phone']"
   end

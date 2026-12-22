@@ -152,6 +152,7 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
         assert_select "li#plan-card-line-limit-press_kits" do
           assert_select "input[type=hidden][name='plan_card[order][]'][value='limit:press_kits']"
           assert_select "input[type=checkbox][name='plan_card[hide][]'][value='limit:press_kits']:not([checked])"
+          assert_select "label", text: "Press kits"
           assert_select "input[name='plan_card[labels][limit:press_kits]'][placeholder='Press kits']"
         end
       end
