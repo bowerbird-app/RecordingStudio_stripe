@@ -1,0 +1,23 @@
+<% if RecordingStudioStripe::Meter.exists? && @kind != "allowance" && (@product.nil? || @product.plan?) %>
+  <% RecordingStudioStripe::Meter.order(:name).each do |meter| %>
+    <%= render FlatPack::Cluster::Component.new(gap: :sm, align: :start) do %>
+      <div class="min-w-0 flex-1">
+        <%= render FlatPack::TextInput::Component.new(
+          name: "included[#{meter.name}]",
+          label: meter_included_label(meter, "products"),
+          value: included_field_value(meter.name),
+          placeholder: "1000",
+          help_text: t("recording_studio.stripe.admin.products.included_help")
+        ) %>
+      </div>
+      <div class="w-36 shrink-0">
+        <%= render FlatPack::Select::Component.new(
+          name: "reset[#{meter.name}]",
+          label: t("recording_studio.stripe.admin.products.reset"),
+          value: reset_field_value(meter.name),
+          options: meter_reset_options
+        ) %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

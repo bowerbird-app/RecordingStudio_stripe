@@ -84,15 +84,20 @@ class CreditRatesTest < ActiveSupport::TestCase
 
   def plan_price(name:, interval:, unit_amount:, credits:, currency: "usd", active: true, product_active: true,
                  kind: "plan", extra: {})
+    product_metadata = {}
+    if credits && kind == "plan" && interval.present?
+      product_metadata["included_credits"] = credits.to_s
+      product_metadata["reset_credits"] = interval
+    end
     product = RecordingStudioStripe::Product.create!(
       stripe_id: "prod_#{SecureRandom.hex(6)}",
       name: name,
       kind: kind,
       active: product_active,
-      subscription_type: "studio"
+      subscription_type: "studio",
+      metadata: product_metadata
     )
     metadata = extra.dup
-    metadata["included_credits"] = credits.to_s if credits && kind == "plan" && interval.present?
     RecordingStudioStripe::Price.create!(
       stripe_id: "price_#{SecureRandom.hex(6)}",
       product: product,

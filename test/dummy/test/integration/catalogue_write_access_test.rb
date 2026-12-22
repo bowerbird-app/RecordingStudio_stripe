@@ -84,7 +84,7 @@ class CatalogueWriteAccessTest < ActionDispatch::IntegrationTest
 
     product_count = RecordingStudioStripe::Product.count
     price_count = RecordingStudioStripe::Price.count
-    included = @price.included_quantity("ai_tokens")
+    included = @pro.included_quantity("ai_tokens")
 
     assert_forbidden_write do
       post "#{mount}/admin/products", params: {
@@ -129,20 +129,22 @@ class CatalogueWriteAccessTest < ActionDispatch::IntegrationTest
     end
 
     assert_forbidden_write do
-      patch "#{mount}/admin/prices/#{@price.id}", params: {
+      patch "#{mount}/admin/products/#{@pro.id}", params: {
+        name: "Pro",
         included: { ai_tokens: "1" }
       }
     end
 
     assert_forbidden_write do
-      put "#{mount}/admin/prices/#{@price.id}", params: {
+      put "#{mount}/admin/products/#{@pro.id}", params: {
+        name: "Pro",
         included: { ai_tokens: "2" }
       }
     end
 
     assert_equal product_count, RecordingStudioStripe::Product.count
     assert_equal price_count, RecordingStudioStripe::Price.count
-    assert_equal included, @price.reload.included_quantity("ai_tokens")
+    assert_equal included, @pro.reload.included_quantity("ai_tokens")
     assert_equal "Staff only.", response.body
   end
 

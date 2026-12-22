@@ -29,7 +29,7 @@ module RecordingStudioStripe
 
     def meter_lines
       meter_names.filter_map do |name|
-        quantity = @price.included_quantity(name)
+        quantity = @product.included_quantity(name)
         next unless quantity.positive?
 
         attrs = config_attrs(:meters, name)
@@ -93,13 +93,13 @@ module RecordingStudioStripe
     end
 
     def included_meter_names
-      price_metadata.keys.grep(/\Aincluded_/).map { |key| key.delete_prefix("included_") }
+      product_metadata.keys.grep(/\Aincluded_/).map { |key| key.delete_prefix("included_") }
     end
 
-    def price_metadata
-      return {} unless @price.respond_to?(:metadata)
+    def product_metadata
+      return {} unless @product.respond_to?(:metadata)
 
-      @price.metadata.to_h.stringify_keys
+      @product.metadata.to_h.stringify_keys
     end
 
     def paywalls

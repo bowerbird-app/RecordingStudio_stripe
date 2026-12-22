@@ -71,7 +71,28 @@ module RecordingStudioStripe
       end
       return unless product.plan? && price.recurring?
 
-      positive_integer(price.metadata.to_h["included_credits"])
+      included = positive_integer(product.included_quantity("credits"))
+      return unless included
+
+      credits_in_interval(included, product.reset_period("credits"), price.interval)
+    end
+
+    def credits_in_interval(included, reset_period, interval)
+      windows = reset_windows_in(interval, reset_period)
+      credits = (included * windows).round
+      credits.positive? ? credits : nil
+    end
+
+    def reset_windows_in(interval, reset_period)
+      interval_months(interval) / interval_months(reset_period)
+    end
+
+    def interval_months(period)
+      case period.to_s
+      when "week" then Rational(12, 52)
+      when "year" then 12
+      else 1
+      end
     end
 
     def positive_integer(value)

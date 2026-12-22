@@ -4,6 +4,7 @@ module RecordingStudioStripe
   module Admin
     class ProductsController < BaseController
       include LinkForm
+      include ProductMeterParams
 
       helper_method :linking_stripe?, :stripe_product_options
 
@@ -123,6 +124,8 @@ module RecordingStudioStripe
           paywall_names: Array(params[:paywall_names]),
           subscription_type: params[:subscription_type],
           limits: product_limits,
+          included: product_included,
+          resets: product_resets,
           plan_card: product_plan_card,
           trial_days: params[:trial_days],
           trial_unit_amount: params[:trial_unit_amount],

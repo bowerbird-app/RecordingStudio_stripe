@@ -5,7 +5,7 @@ module RecordingStudioStripe
     include StripeRequest
 
     def self.call(product:, name:, description: nil, paywall_names: [], subscription_type: nil, limits: nil,
-                  plan_card: nil, trial_days: nil, trial_unit_amount: nil, listed: nil)
+                  included: nil, resets: nil, plan_card: nil, trial_days: nil, trial_unit_amount: nil, listed: nil)
       new(
         product: product,
         name: name,
@@ -13,6 +13,8 @@ module RecordingStudioStripe
         paywall_names: paywall_names,
         subscription_type: subscription_type,
         limits: limits,
+        included: included,
+        resets: resets,
         plan_card: plan_card,
         trial_days: trial_days,
         trial_unit_amount: trial_unit_amount,
@@ -20,14 +22,16 @@ module RecordingStudioStripe
       ).call
     end
 
-    def initialize(product:, name:, description:, paywall_names:, subscription_type:, limits:, plan_card:,
-                   trial_days:, trial_unit_amount:, listed:)
+    def initialize(product:, name:, description:, paywall_names:, subscription_type:, limits:, included:, resets:,
+                   plan_card:, trial_days:, trial_unit_amount:, listed:)
       @product = product
       @name = name
       @description = description
       @paywall_names = paywall_names
       @subscription_type = subscription_type
       @limits = limits
+      @included = included
+      @resets = resets
       @plan_card = plan_card
       @trial_days = trial_days
       @trial_unit_amount = trial_unit_amount
@@ -42,6 +46,7 @@ module RecordingStudioStripe
       @product.listed = @listed unless @listed.nil?
       @product.metadata = @product.metadata.merge("subscription_type" => type)
       @product.assign_limits(@limits)
+      @product.assign_meter_allowances(@included, @resets)
       @product.assign_plan_card(@plan_card)
       assign_trial
       update_stripe(type)
@@ -80,8 +85,24 @@ module RecordingStudioStripe
         quantity = @product.limit_quantity(definition.name)
         data["limit_#{definition.name}"] = quantity.positive? ? quantity.to_s : ""
       end
+      merge_meter_metadata(data)
       merge_trial_metadata(data)
       data
+    end
+
+    def merge_meter_metadata(data)
+      names = (@product.meter_metadata.keys + data.keys).filter_map do |key|
+        if key.start_with?("included_")
+          key.delete_prefix("included_")
+        elsif key.start_with?("reset_")
+          key.delete_prefix("reset_")
+        end
+      end.uniq
+      names.each do |name|
+        quantity = @product.included_quantity(name)
+        data["included_#{name}"] = quantity.positive? ? quantity.to_s : ""
+        data["reset_#{name}"] = quantity.positive? ? @product.reset_period(name) : ""
+      end
     end
 
     def merge_trial_metadata(data)

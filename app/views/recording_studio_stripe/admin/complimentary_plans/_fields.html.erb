@@ -23,12 +23,5 @@
   ) %>
   <%= render "recording_studio_stripe/admin/products/paywalls" %>
   <%= render "recording_studio_stripe/admin/products/limits" %>
-  <% RecordingStudioStripe::Meter.order(:name).each do |meter| %>
-    <%= render FlatPack::TextInput::Component.new(
-      name: "included[#{meter.name}]",
-      label: meter_included_label(meter, "complimentary"),
-      value: included_field_value(meter.name),
-      placeholder: "1000"
-    ) %>
-  <% end %>
+  <%= render "recording_studio_stripe/admin/products/meters" %>
 </div>

@@ -8,7 +8,7 @@ account.billing.limit(:press_kits).available?(1)
 account.billing.unlocked?(:export_csv)
 ```
 
-Meters spend this Stripe period (`included + purchased - usage`). Limits count how many of a type exist under the workspace (not trashed). Omit `config.subscription_types` and `account.billing.meter(:ai_tokens)` still talks to the one live plan.
+Meters spend the current reset window (`included + purchased - usage`). Limits count how many of a type exist under the workspace (not trashed). Omit `config.subscription_types` and `account.billing.meter(:ai_tokens)` still talks to the one live plan.
 
 This is a Stripe gem. It does not wrap other processors, invent wallets, or calculate tax. Turn Stripe Tax on in the Dashboard if you charge in the US or EU.
 
@@ -20,9 +20,9 @@ This is a Stripe gem. It does not wrap other processors, invent wallets, or calc
 - Upgrade now with Stripe proration, after a confirmation of the new price
 - Downgrade at the next renewal, after the same confirmation page. A plan group can set `downgrade_timing: :immediately` to switch the Stripe Price now, with proration
 - Cancel at period end, after a confirmation that names the plan and the end date. That same `immediately` setting ends the subscription now
-- Included usage on a Price (`included_ai_tokens`, `included_api_calls` metadata)
+- Included usage on a Product (`included_ai_tokens`, `reset_ai_tokens` metadata)
 - Standing inventory limits on a Product (`limit_press_kits` metadata) for how many of a type can exist, plus an opt-in per-item ceiling (`limit_max_file_bytes`) for one file or one item
-- Extra packs as one-time Prices (`meter`, `allowance` metadata)
+- Extra packs as one-time Prices (`meter`, `allowance`, `expiry_days` metadata)
 - Optional paid or $0 trial on a plan Product (`trial_days`, `trial_unit_amount`, plus a one-time `kind=trial_fee` Price)
 - Customer pricing page, billing page, and usage page
 - Manage billing on Stripe on `/billing` opens the Stripe Customer Portal for invoices and cards
@@ -124,7 +124,7 @@ Installing the gem does not require Stripe keys. Boot, `db:migrate`, `tailwindcs
 
 `config.require_secrets` defaults to false. Set it to true, or set `RECORDING_STUDIO_STRIPE_REQUIRE_SECRETS=1`, and a production boot raises `MissingWebhookSecret` or `MissingStripeKey` when that secret is missing. `assets:precompile`, `assets:clean`, `assets:clobber`, `tailwindcss:build`, `tailwindcss:watch`, and a boot with `SECRET_KEY_BASE_DUMMY` skip the raise and the warning.
 
-Named usage counters default to `ai_tokens` and `api_calls`. Change `config.meters` in the initializer to add your own, then set `included_<name>` on each plan Price. Optional `unit` on a meter is a free-form label, such as `tokens`. `Meter#unit` reads it from configuration. Admin included-amount fields append that unit when it is present. Optional `icon` and `plan_line` on meters, paywalls, and limits are the words and icons on the public plan card.
+Named usage counters start empty. Declare the meters this host uses in `config.meters`, then set `included_<name>` and `reset_<name>` (`week`, `month`, or `year`) on each plan Product. Optional `unit` on a meter is a free-form label, such as `tokens`. `Meter#unit` reads it from configuration. Admin included-amount fields append that unit when it is present. Optional `icon` and `plan_line` on meters, paywalls, and limits are the words and icons on the public plan card.
 
 To sell two plans at once, name the groups:
 
@@ -141,11 +141,11 @@ Each plan Product belongs to one group. A workspace holds one live Stripe Subscr
 
 A `past_due` plan still counts as subscribed. Paywalls stay open and standing caps stay on that plan until Stripe marks it canceled. That is the grace period. Billing shows **Past due** and **Update card** so people can fix the card in Stripe.
 
-A complimentary plan never touches Stripe. Staff create it in Admin (name, description, plan group, paywalls, standing limits, and one monthly included amount per meter) and grant it to a workspace. It stays active until staff revoke it. There is no expiry date. It opens the same paywalls, standing limits, and monthly included meters as a paid plan. It does not appear on `/plans` or on Cents per credit. Billing shows **Complimentary** and hides Manage billing on Stripe and Cancel. The person can still choose a paid plan. Checkout starts a normal Stripe session, and the complimentary row is canceled when that paid subscription becomes active. A grant is refused while a paid subscription in that plan group is still live.
+A complimentary plan never touches Stripe. Staff create it in Admin (name, description, plan group, paywalls, standing limits, and an included amount plus reset period per meter) and grant it to a workspace. It stays active until staff revoke it. There is no expiry date. It opens the same paywalls, standing limits, and included meters as a paid plan. It does not appear on `/plans` or on Cents per credit. Billing shows **Complimentary** and hides Manage billing on Stripe and Cancel. The person can still choose a paid plan. Checkout starts a normal Stripe session, and the complimentary row is canceled when that paid subscription becomes active. A grant is refused while a paid subscription in that plan group is still live.
 
 `account.billing.meter(:ai_tokens)` uses the live plan that includes that meter. Prefer `account.billing.line(:studio).meter(:ai_tokens)` when two plans both include it. New usage rows store that plan group. Call `spend` when the work must not run over the included amount. `record` still writes the fact after the work happened, even if that puts usage over remaining.
 
-A `credits` meter can price several operations without a separate quota for each one. Set `included_credits` on the plan Price. A one-time pack uses `meter` `credits` and `allowance` for the pack size. Remaining credits are the plan include, plus purchased packs, minus weighted usage.
+A `credits` meter can price several operations without a separate quota for each one. Set `included_credits` and `reset_credits` on the plan Product. A one-time pack uses `meter` `credits` and `allowance` for the pack size, plus optional `expiry_days` (default 365). Remaining credits are the current window’s plan include, plus unexpired packs, minus weighted usage.
 
 ```ruby
 config.meters = {
@@ -199,7 +199,7 @@ end
 
 `/billing/usage` shows each meter and standing cap with `FlatPack::Billing::UsageMeter`. The line is usage of the cap, such as `63 of 100`. The bar warns at 80% and turns danger at the cap. Over the total, the line keeps the real usage (`150 of 100`). A cap of 0 is a muted line, not a bar and not Unlimited. A nil cap is Unlimited. Count and quantity caps use 0 for none. A meter that mixes plan include and extra packs names both in the meter's description. The pack checkout card does not draw a meter.
 
-Admin Stripe has a read-only **Cents per credit** screen. For each active price that grants credits, cents per credit is the price amount divided by the credits on that price. A pack is a one-time allowance price with `meter` `credits`. A plan price uses `included_credits` for that billing period, so an annual price divides by its own included amount. The figure is before tax and coupons. A plan row says the whole price is treated as the credit price. Trial prices, `kind=trial_fee` prices, $0 prices, prices with no credits, and inactive prices are left out. The cheapest price in each currency is marked. Prices in different currencies are not compared.
+Admin Stripe has a read-only **Cents per credit** screen. For each active price that grants credits, cents per credit is the price amount divided by the credits on that price. A pack is a one-time allowance price with `meter` `credits`. A plan price uses the Product’s `included_credits` and `reset_credits`, so an annual Price with a monthly reset counts twelve windows. The figure is before tax and coupons. A plan row says the whole price is treated as the credit price. Trial prices, `kind=trial_fee` prices, $0 prices, prices with no credits, and inactive prices are left out. The cheapest price in each currency is marked. Prices in different currencies are not compared.
 
 Pay, change plan, cancel, resume, extra packs, and Manage billing on Stripe need Accessible `:admin` on the workspace. `:view` can still read `/plans`, `/billing`, and `/billing/usage`. `:edit` cannot charge the workspace.
 
@@ -326,13 +326,15 @@ Site-wide Admin screens (`blast_radius :site`) use Accessible `admin_root_resolv
 
 Do not invent a second admin.
 
-## Price metadata
+## Product and Price metadata
 
-Plan Prices:
+Plan Products:
 
 ```text
 included_ai_tokens=10000000
+reset_ai_tokens=month
 included_api_calls=100000
+reset_api_calls=month
 ```
 
 Allowance Prices (one-time):
@@ -341,6 +343,7 @@ Allowance Prices (one-time):
 kind=allowance on the Product
 meter=ai_tokens
 allowance=5000000
+expiry_days=365
 ```
 
 One Product per plan. Monthly and annual are Prices on that Product. Extra packs are a separate Product. `/plans` groups by Product, then by plan group when `config.subscription_types` is set. Admin Prices shows the Product name and filters by Product or interval.

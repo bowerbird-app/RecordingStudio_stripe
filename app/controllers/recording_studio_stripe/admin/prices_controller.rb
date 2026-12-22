@@ -39,8 +39,8 @@ module RecordingStudioStripe
         @product = @price.product
         UpdatePrice.call(price: @price, metadata: price_metadata)
         redirect_to admin_screen_url("prices"),
-                    notice: Copy.t("admin.notices.included_amounts_saved",
-                                   default: "Included amounts are saved.")
+                    notice: Copy.t("admin.notices.pack_saved",
+                                   default: "Pack is saved.")
       rescue InvalidPrice, ActiveRecord::RecordInvalid, ComplimentaryPlan => e
         flash.now[:alert] = e.message
         render :edit, status: :unprocessable_entity
@@ -58,21 +58,10 @@ module RecordingStudioStripe
 
       def price_metadata
         metadata = {}
-        Meter.order(:name).each do |meter|
-          next unless included_params&.key?(meter.name)
-
-          metadata["included_#{meter.name}"] = included_params[meter.name].to_s
-        end
         metadata["meter"] = params[:meter] if params.key?(:meter)
         metadata["allowance"] = params[:allowance] if params.key?(:allowance)
+        metadata["expiry_days"] = params[:expiry_days] if params.key?(:expiry_days)
         metadata
-      end
-
-      def included_params
-        raw = params[:included]
-        return unless raw.respond_to?(:to_unsafe_h) || raw.is_a?(Hash)
-
-        raw.respond_to?(:to_unsafe_h) ? raw.to_unsafe_h.stringify_keys : raw.stringify_keys
       end
     end
   end

@@ -3,9 +3,13 @@
 require "test_helper"
 
 class PlanFeaturesTest < Minitest::Test
-  ProductStub = Struct.new(:subscription_type, :limits, :paywalls, :card, keyword_init: true) do
+  ProductStub = Struct.new(:subscription_type, :limits, :paywalls, :card, :metadata, keyword_init: true) do
     def limit_quantity(name)
       limits.to_h.stringify_keys[name.to_s].to_i
+    end
+
+    def included_quantity(name)
+      metadata.to_h.stringify_keys["included_#{name}"].to_i
     end
 
     def plan_card_settings
@@ -13,11 +17,7 @@ class PlanFeaturesTest < Minitest::Test
     end
   end
 
-  PriceStub = Struct.new(:metadata, keyword_init: true) do
-    def included_quantity(name)
-      metadata.to_h.stringify_keys["included_#{name}"].to_i
-    end
-  end
+  PriceStub = Struct.new(:metadata, keyword_init: true)
 
   PaywallStub = Struct.new(:name, :label, keyword_init: true)
 
@@ -73,7 +73,7 @@ class PlanFeaturesTest < Minitest::Test
 
     refute_includes lines.map(&:key), "meter:api_calls"
     assert_includes lines.map(&:key), "meter:ai_tokens"
-    assert_equal 10_000, price.included_quantity("api_calls")
+    assert_equal 10_000, hidden.included_quantity("api_calls")
   end
 
   def test_orders_visible_lines
@@ -103,7 +103,7 @@ class PlanFeaturesTest < Minitest::Test
   end
 
   def test_empty_visible_lines_use_seat_fallback
-    empty = ProductStub.new(subscription_type: "studio", limits: {}, paywalls: [], card: {})
+    empty = ProductStub.new(subscription_type: "studio", limits: {}, paywalls: [], card: {}, metadata: {})
     blank = PriceStub.new(metadata: {})
     lines = RecordingStudioStripe::PlanFeatures.for(empty, blank)
 
@@ -144,11 +144,12 @@ class PlanFeaturesTest < Minitest::Test
       subscription_type: "studio",
       limits: { "press_kits" => 3 },
       paywalls: [PaywallStub.new(name: "generate_image", label: "Generate an image")],
-      card: card
+      card: card,
+      metadata: { "included_ai_tokens" => "1000000", "included_api_calls" => "10000" }
     )
   end
 
   def price
-    PriceStub.new(metadata: { "included_ai_tokens" => "1000000", "included_api_calls" => "10000" })
+    PriceStub.new(metadata: {})
   end
 end

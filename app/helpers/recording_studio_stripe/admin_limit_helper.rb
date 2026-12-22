@@ -28,6 +28,14 @@ module RecordingStudioStripe
       t("recording_studio.stripe.admin.#{scope}.#{key}", label: label, unit: meter.unit)
     end
 
+    def meter_reset_options
+      [
+        [t("recording_studio.stripe.admin.products.reset_week"), "week"],
+        [t("recording_studio.stripe.admin.products.reset_month"), "month"],
+        [t("recording_studio.stripe.admin.products.reset_year"), "year"]
+      ]
+    end
+
     private
 
     def stored_byte_quantity(name, submitted_value)

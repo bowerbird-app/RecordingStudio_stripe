@@ -15,7 +15,7 @@ module RecordingStudioStripe
     end
 
     def purchased
-      period.purchased
+      period.pack_capacity
     end
 
     def usage
@@ -23,7 +23,7 @@ module RecordingStudioStripe
     end
 
     def remaining
-      [included + purchased - usage, 0].max
+      period.remaining
     end
 
     def available?(quantity)
@@ -82,6 +82,7 @@ module RecordingStudioStripe
         end
         raise MeterLimitReached.new(handle: self) unless available?(quantity)
 
+        burn_packs!(quantity)
         record(
           quantity,
           idempotency_key: idempotency_key,
@@ -94,6 +95,13 @@ module RecordingStudioStripe
     end
 
     private
+
+    def burn_packs!(quantity)
+      current = period
+      included_left = [current.included - current.usage, 0].max
+      overflow = [quantity.to_i - included_left, 0].max
+      current.consume_packs!(overflow)
+    end
 
     def period
       UsagePeriod.for(

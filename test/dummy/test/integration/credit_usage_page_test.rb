@@ -74,7 +74,7 @@ class CreditUsagePageTest < ActionDispatch::IntegrationTest
   end
 
   test "usage page uses a muted line when the credit total is zero" do
-    subscribe(included: 0, extra_metadata: { "included_api_calls" => "10" })
+    subscribe(included: 0, extra_included: { "included_api_calls" => "10", "reset_api_calls" => "month" })
     @workspace.billing.line(:studio).record_credits(
       amount: 5,
       breakdown: { "kind" => "attempt" },
@@ -94,22 +94,24 @@ class CreditUsagePageTest < ActionDispatch::IntegrationTest
 
   private
 
-  def subscribe(included:, extra_metadata: {})
+  def subscribe(included:, extra_included: {})
+    metadata = extra_included.dup
+    metadata["included_credits"] = included.to_s if included.positive?
+    metadata["reset_credits"] = "month" if included.positive?
     product = RecordingStudioStripe::Product.create!(
       stripe_id: "prod_#{SecureRandom.hex(6)}",
       name: "Usage #{SecureRandom.hex(3)}",
       kind: "plan",
-      subscription_type: "studio"
+      subscription_type: "studio",
+      metadata: metadata
     )
-    metadata = extra_metadata.dup
-    metadata["included_credits"] = included.to_s if included.positive?
     price = RecordingStudioStripe::Price.create!(
       stripe_id: "price_#{SecureRandom.hex(6)}",
       product: product,
       unit_amount: 1_000,
       currency: "usd",
       interval: "month",
-      metadata: metadata
+      metadata: {}
     )
     RecordingStudioStripe::ApplySubscription.call(
       root_recording: @root,

@@ -3,7 +3,8 @@
 module RecordingStudioStripe
   class CreateProduct
     def self.call(name:, kind:, description: nil, active: true, listed: false, paywall_names: [],
-                  subscription_type: nil, limits: {}, plan_card: nil, trial_days: nil, trial_unit_amount: nil)
+                  subscription_type: nil, limits: {}, included: {}, resets: {}, plan_card: nil, trial_days: nil,
+                  trial_unit_amount: nil)
       new(
         name: name,
         kind: kind,
@@ -13,6 +14,8 @@ module RecordingStudioStripe
         paywall_names: paywall_names,
         subscription_type: subscription_type,
         limits: limits,
+        included: included,
+        resets: resets,
         plan_card: plan_card,
         trial_days: trial_days,
         trial_unit_amount: trial_unit_amount
@@ -20,7 +23,7 @@ module RecordingStudioStripe
     end
 
     def initialize(name:, kind:, description:, active:, listed:, paywall_names:, subscription_type:, limits:,
-                   plan_card:, trial_days:, trial_unit_amount:)
+                   included:, resets:, plan_card:, trial_days:, trial_unit_amount:)
       @name = name
       @kind = kind
       @description = description
@@ -29,6 +32,8 @@ module RecordingStudioStripe
       @paywall_names = paywall_names
       @subscription_type = subscription_type
       @limits = limits
+      @included = included
+      @resets = resets
       @plan_card = plan_card
       @trial_days = trial_days
       @trial_unit_amount = trial_unit_amount
@@ -52,6 +57,7 @@ module RecordingStudioStripe
         metadata: { "kind" => @kind, "subscription_type" => type }
       )
       product.assign_limits(@limits)
+      product.assign_meter_allowances(@included, @resets)
       product.assign_plan_card(@plan_card)
       product.save!
       product.assign_paywalls(@paywall_names)
@@ -91,8 +97,15 @@ module RecordingStudioStripe
 
         data["limit_#{name}"] = value.to_i.to_s
       end
+      merge_meter_metadata(data)
       merge_trial_metadata(data)
       data
+    end
+
+    def merge_meter_metadata(data)
+      product = Product.new(kind: "plan", metadata: {})
+      product.assign_meter_allowances(@included, @resets)
+      product.meter_metadata.each { |key, value| data[key] = value }
     end
 
     def merge_trial_metadata(data)

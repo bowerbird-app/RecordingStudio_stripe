@@ -126,7 +126,7 @@ fr:
       usage:
         title: Conso
         resets_when_paid: La conso se réinitialise au début d’une période payante.
-        resets_each_period: Les volumes inclus se réinitialisent à chaque période payante.
+        resets_each_period: Les volumes inclus se réinitialisent sur la fenêtre de chaque compteur.
         resets_on: "Réinitialisation le %{date}."
         empty_title: Rien à compter pour l’instant
         empty_description: Les compteurs apparaissent une fois que l’équipe les a ajoutés.
@@ -221,6 +221,7 @@ fr:
         notices:
           price_live: Le tarif est en ligne.
           included_amounts_saved: Les montants inclus sont enregistrés.
+          pack_saved: Le pack est enregistré.
           product_on_catalogue: "%{name} est au catalogue."
           product_saved: "%{name} est enregistré."
           complimentary_created: "%{name} est une offre offerte."
@@ -314,6 +315,13 @@ fr:
           kind_pack: Pack extra
           this_plan: Cette offre
           what_they_get: Ce qu’ils ont
+          included: "%{label} inclus"
+          included_with_unit: "%{label} inclus (%{unit})"
+          included_help: Vide veut dire aucun. Mensuel et annuel partagent ce chiffre.
+          reset: Réinitialisation
+          reset_week: Semaine
+          reset_month: Mois
+          reset_year: Année
           display_title: Titre affiché
           display_title_help: Facultatif. Laissez vide pour utiliser le nom du produit Stripe.
           subtitle_placeholder: Pour les petites équipes
@@ -325,7 +333,7 @@ fr:
           new_subtitle_for: "Pour %{name}."
           new_subtitle_attach: Attachez ce tarif à un produit.
           edit_title: Modifier le tarif
-          edit_subtitle: Stripe garde le montant. Vous pouvez changer l’usage inclus.
+          edit_subtitle: Stripe garde le montant. Vous pouvez changer le pack.
           amount_cents: Montant en cents
           currency: Devise
           interval: Intervalle
@@ -336,6 +344,8 @@ fr:
           included: "%{label} inclus"
           included_with_unit: "%{label} inclus (%{unit})"
           allowance_quantity: Quantité du pack
+          expiry_days: Jours avant l’expiration du pack
+          expiry_help: Vide utilise 365 jours.
           create: Créer le tarif
           save: Enregistrer le tarif
         trial:

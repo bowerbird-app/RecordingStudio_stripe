@@ -46,6 +46,7 @@ module RecordingStudioStripe
     def self.drop_undeclared!(meter)
       transaction do
         Price.drop_meter_keys!(meter.name)
+        Product.drop_meter_keys!(meter.name)
         Product.drop_plan_card_token!("meter:#{meter.name}")
         meter.destroy!
       end

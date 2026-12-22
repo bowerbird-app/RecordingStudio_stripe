@@ -28,15 +28,15 @@ class LocalesTest < Minitest::Test
     "admin.common.create" => "Create",
     "admin.prices.new_title" => "New Price",
     "admin.prices.edit_title" => "Edit Price",
-    "admin.prices.edit_subtitle" => "Stripe keeps the amount. You can change included usage.",
-    "admin.prices.included" => "Included %{label}",
+    "admin.prices.edit_subtitle" => "Stripe keeps the amount. You can change the pack.",
+    "admin.products.included" => "Included %{label}",
     "admin.trial.title" => "Paid trial",
     "admin.trial.help" => "They pay this now. The plan price starts when the trial ends.",
     "admin.limits.help" => "Blank means none. Monthly and yearly share this number.",
     "admin.limits.bytes_help" => "Blank means none. Type the size, then pick B, KB, MB, or GB.",
     "admin.limits.unit" => "Unit",
-    "admin.prices.included_with_unit" => "Included %{label} (%{unit})",
-    "admin.complimentary.included_with_unit" => "Included %{label} each month (%{unit})",
+    "admin.products.included_with_unit" => "Included %{label} (%{unit})",
+    "admin.prices.expiry_days" => "Days until this pack expires",
     "admin.plan_card.title" => "Pricing card",
     "admin.plan_card.extra_line" => "Custom lines",
     "admin.plan_card.what_it_says" => "Line text",
@@ -122,7 +122,7 @@ class LocalesTest < Minitest::Test
       assert_equal "Line 1", I18n.t("recording_studio.stripe.admin.plan_card.saved_line", number: 1)
       assert_equal "For Pro.", I18n.t("recording_studio.stripe.admin.prices.new_subtitle_for", name: "Pro")
       assert_equal "Included ai tokens",
-                   I18n.t("recording_studio.stripe.admin.prices.included", label: "ai tokens")
+                   I18n.t("recording_studio.stripe.admin.products.included", label: "ai tokens")
     end
   end
 

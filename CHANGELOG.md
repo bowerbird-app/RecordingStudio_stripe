@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Recurring meter allowances live on the Product as `included_<meter>` and `reset_<meter>` (`week`, `month`, or `year`). Monthly and yearly Prices on that Product share the include. Unused included amounts do not roll into the next reset window.
+- One-off packs stay on the Price. Pack Prices take optional `expiry_days` (default 365). Purchases store `expires_at` and `used_quantity`. `spend` burns the current window’s included amount first, then unexpired packs oldest `expires_at` first.
+- `config.meters` starts empty. Hosts declare only the meters they use.
+
+### Upgrade notes
+- Run `bin/rails generate recording_studio_stripe:migrations` and `db:migrate` so allowance purchases gain `expires_at` and `used_quantity`. Existing packs get `expires_at` of `purchased_at` plus 365 days.
+- Declare every meter in `config.meters`. The old `ai_tokens` and `api_calls` defaults are gone.
+- Move recurring `included_<meter>` from each plan Price onto the Product, and set `reset_<meter>` when the window is not monthly. Complimentary plans store those keys on the Product too.
+- Pack Prices can set `expiry_days`. Blank uses 365.
+
 ## [0.38.1] - 2026-12-22
 
 ### Changed

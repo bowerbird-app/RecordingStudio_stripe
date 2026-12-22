@@ -101,7 +101,7 @@ module RecordingStudioStripe
       apply_environment_defaults
       @api_version = "2026-07-29.dahlia"
       @client = nil
-      @meters = default_meters
+      @meters = {}
       @usage_costs = {}.freeze
       @paywalls = {}
       @limits = {}
@@ -219,13 +219,6 @@ module RecordingStudioStripe
 
         raise ArgumentError, "downgrade_timing must be at_period_end or immediately, got #{timing.inspect}"
       end
-    end
-
-    def default_meters
-      {
-        "ai_tokens" => { "label" => "AI tokens" },
-        "api_calls" => { "label" => "API calls" }
-      }
     end
   end
 end

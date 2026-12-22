@@ -148,9 +148,9 @@ class LimitUnitsAdminTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "select[name='limit_units[max_file_bytes]']"
     assert_includes response.body, "Recording time (minutes)"
-    assert_includes response.body, "Included ai tokens each month (tokens)"
-    assert_includes response.body, "Included api calls each month"
-    refute_includes response.body, "Included api calls each month ("
+    assert_includes response.body, "Included ai tokens (tokens)"
+    assert_includes response.body, "Included api calls"
+    refute_includes response.body, "Included api calls ("
 
     assert_difference -> { RecordingStudioStripe::Product.where(complimentary: true).count }, 1 do
       post "#{mount}/admin/complimentary_plans", params: {
@@ -171,7 +171,7 @@ class LimitUnitsAdminTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[name='limits[max_file_bytes]'][value='1']"
     assert_select "select[name='limit_units[max_file_bytes]'] option[value='GB'][selected]"
-    assert_includes response.body, "Included ai tokens each month (tokens)"
+    assert_includes response.body, "Included ai tokens (tokens)"
 
     patch "#{mount}/admin/complimentary_plans/#{product.id}", params: {
       name: product.name,
@@ -184,22 +184,22 @@ class LimitUnitsAdminTest < ActionDispatch::IntegrationTest
     assert_equal 512.megabytes, product.reload.limit_quantity("max_file_bytes")
   end
 
-  test "price forms show a configured meter unit" do
+  test "product forms show a configured meter unit" do
     product = RecordingStudioStripe::Product.find_by!(name: "Starter")
-    price = product.monthly_price
 
-    get "#{mount}/admin/prices/new", params: { product_id: product.id }
+    get "#{mount}/admin/products/new"
 
     assert_response :success
     assert_includes response.body, "Included ai tokens (tokens)"
     assert_includes response.body, "Included api calls"
     refute_includes response.body, "Included api calls ("
 
-    get "#{mount}/admin/prices/#{price.id}/edit"
+    get "#{mount}/admin/products/#{product.id}/edit"
 
     assert_response :success
     assert_includes response.body, "Included ai tokens (tokens)"
     assert_includes response.body, "Included api calls"
+    assert_includes response.body, "Resets"
   end
 
   private

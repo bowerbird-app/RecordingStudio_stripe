@@ -91,6 +91,8 @@ module RecordingStudioStripe
     end
 
     def unused_credits
+      return 0 unless @purchase.unexpired?
+
       period.unused_credits_for(@purchase)
     end
 

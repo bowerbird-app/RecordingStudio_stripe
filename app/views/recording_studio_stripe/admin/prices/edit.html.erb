@@ -9,15 +9,7 @@
 
 <div class="flex w-full flex-col gap-6">
   <%= form_with url: recording_studio_stripe.admin_price_path(@price), method: :patch, local: true, class: "flex max-w-xl flex-col gap-4" do %>
-    <% if @product&.plan? %>
-      <% RecordingStudioStripe::Meter.order(:name).each do |meter| %>
-        <%= render FlatPack::TextInput::Component.new(
-          name: "included[#{meter.name}]",
-          label: meter_included_label(meter, "prices"),
-          value: included_field_value(meter.name)
-        ) %>
-      <% end %>
-    <% else %>
+    <% unless @product&.plan? %>
       <%= render FlatPack::Select::Component.new(
         name: "meter",
         label: t("recording_studio.stripe.admin.common.meter"),
@@ -28,6 +20,12 @@
         name: "allowance",
         label: t("recording_studio.stripe.admin.prices.allowance_quantity"),
         value: @price.allowance_quantity.positive? ? @price.allowance_quantity.to_s : nil
+      ) %>
+      <%= render FlatPack::TextInput::Component.new(
+        name: "expiry_days",
+        label: t("recording_studio.stripe.admin.prices.expiry_days"),
+        value: @price.expiry_days.to_s,
+        help_text: t("recording_studio.stripe.admin.prices.expiry_help")
       ) %>
     <% end %>
     <% if catalogue_writes_allowed? %>

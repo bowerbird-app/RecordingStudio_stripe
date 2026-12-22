@@ -523,25 +523,28 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     refute_includes response.body, ">Pro<"
   end
 
-  test "staff can edit included usage on a Price" do
-    price = RecordingStudioStripe::Product.find_by!(name: "Starter").monthly_price
-    get RecordingStudioStripe.configuration.mount_path + "/admin/prices/#{price.id}/edit"
+  test "staff can edit included usage on a Product" do
+    product = RecordingStudioStripe::Product.find_by!(name: "Starter")
+    get RecordingStudioStripe.configuration.mount_path + "/admin/products/#{product.id}/edit"
 
     assert_response :success
-    assert_includes response.body, "Edit Price"
-    assert_includes response.body, "Stripe keeps the amount. You can change included usage."
+    assert_includes response.body, "Edit Starter"
     assert_includes response.body, "Included ai tokens"
-    assert_includes response.body, "Save Price"
+    assert_includes response.body, "Resets"
+    assert_includes response.body, "Save"
 
-    patch RecordingStudioStripe.configuration.mount_path + "/admin/prices/#{price.id}", params: {
-      included: { ai_tokens: "2500000", api_calls: "20000" }
+    patch RecordingStudioStripe.configuration.mount_path + "/admin/products/#{product.id}", params: {
+      name: product.name,
+      included: { ai_tokens: "2500000", api_calls: "20000" },
+      reset: { ai_tokens: "week", api_calls: "month" }
     }
 
     follow_redirect!
-    assert_includes response.body, "Included amounts are saved."
-    price.reload
-    assert_equal 2_500_000, price.included_quantity("ai_tokens")
-    assert_equal 20_000, price.included_quantity("api_calls")
+    product.reload
+    assert_equal 2_500_000, product.included_quantity("ai_tokens")
+    assert_equal 20_000, product.included_quantity("api_calls")
+    assert_equal "week", product.reset_period("ai_tokens")
+    assert_equal "month", product.reset_period("api_calls")
   end
 
   test "staff can create a Price from the engine form" do
@@ -561,8 +564,7 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
         product_id: product.id,
         unit_amount: "1500",
         currency: "usd",
-        interval: "month",
-        included: { ai_tokens: "1000", api_calls: "10" }
+        interval: "month"
       }
     end
 
@@ -571,7 +573,6 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     price = RecordingStudioStripe::Price.order(:created_at).last
     assert_equal 1500, price.unit_amount
     assert_equal "month", price.interval
-    assert_equal 1000, price.included_quantity("ai_tokens")
   end
 
   test "staff can create a weekly Price" do
@@ -611,10 +612,11 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "For AI token packs."
     assert_includes response.body, "Meter"
     assert_includes response.body, "Allowance quantity"
+    assert_includes response.body, "Days until this pack expires"
     refute_includes response.body, "Included ai tokens"
   end
 
-  test "edit Price for an allowance Product shows meter and pack quantity" do
+  test "edit Price for an allowance Product shows meter, pack quantity, and expiry" do
     pack = RecordingStudioStripe::Product.find_by!(name: "AI token packs")
     price = pack.prices.first
     get RecordingStudioStripe.configuration.mount_path + "/admin/prices/#{price.id}/edit"
@@ -623,7 +625,17 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Edit Price"
     assert_includes response.body, "Meter"
     assert_includes response.body, "Allowance quantity"
+    assert_includes response.body, "Days until this pack expires"
     assert_includes response.body, "Save Price"
+
+    patch RecordingStudioStripe.configuration.mount_path + "/admin/prices/#{price.id}", params: {
+      meter: "ai_tokens",
+      allowance: "5000000",
+      expiry_days: "90"
+    }
+
+    follow_redirect!
+    assert_equal 90, price.reload.expiry_days
   end
 
   test "meters screen lists names without a create form" do
@@ -642,13 +654,15 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
   end
 
   test "blank included usage clears the old amount" do
-    price = RecordingStudioStripe::Product.find_by!(name: "Starter").monthly_price
-    patch RecordingStudioStripe.configuration.mount_path + "/admin/prices/#{price.id}", params: {
-      included: { ai_tokens: "", api_calls: "20000" }
+    product = RecordingStudioStripe::Product.find_by!(name: "Starter")
+    patch RecordingStudioStripe.configuration.mount_path + "/admin/products/#{product.id}", params: {
+      name: product.name,
+      included: { ai_tokens: "", api_calls: "20000" },
+      reset: { ai_tokens: "month", api_calls: "month" }
     }
 
-    price.reload
-    assert_equal 0, price.included_quantity("ai_tokens")
-    assert_equal 20_000, price.included_quantity("api_calls")
+    product.reload
+    assert_equal 0, product.included_quantity("ai_tokens")
+    assert_equal 20_000, product.included_quantity("api_calls")
   end
 end

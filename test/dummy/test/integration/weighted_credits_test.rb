@@ -131,14 +131,14 @@ class WeightedCreditsTest < ActiveSupport::TestCase
     assert_equal 0, usage_count
   end
 
-  test "included credits come from the current price" do
+  test "included credits come from the current product" do
     product_name = "Pressbot Pro #{SecureRandom.hex(3)}"
     weekly = plan_price(type: "pressbot", included: 1_000, interval: "week", name: product_name)
     monthly = RecordingStudioStripe::CreatePrice.call(
       product: weekly.product,
       unit_amount: 2_900,
       interval: "month",
-      metadata: { "included_credits" => "5000" }
+      metadata: {}
     )
     subscribe(weekly, start_at: 1.day.ago, end_at: 6.days.from_now)
     pressbot.spend_usage(key: "web.brave", quantity: 1)
@@ -150,11 +150,10 @@ class WeightedCreditsTest < ActiveSupport::TestCase
     subscribe(monthly, start_at: 1.day.ago, end_at: 20.days.from_now)
 
     assert_equal monthly.id, pressbot.subscription.price_id
-    assert_equal 5_000, pressbot.meter(:credits).included
+    assert_equal 1_000, pressbot.meter(:credits).included
     assert_equal 5, pressbot.meter(:credits).usage
-    assert_equal 4_995, pressbot.meter(:credits).remaining
-    assert_includes plan_lines(monthly), "5k credits each period"
-    refute_includes plan_lines(weekly), "5k credits each period"
+    assert_equal 995, pressbot.meter(:credits).remaining
+    assert_includes plan_lines(monthly), "1k credits each period"
   end
 
   test "purchased credits increase remaining through the usage period" do
@@ -525,16 +524,27 @@ class WeightedCreditsTest < ActiveSupport::TestCase
   end
 
   def plan_price(type:, included:, interval: "month", name: nil, extra_metadata: {})
+    meter_included = { "credits" => included.to_s }
+    meter_resets = { "credits" => interval.presence || "month" }
+    extra_metadata.each do |key, value|
+      next unless key.start_with?("included_")
+
+      meter_name = key.delete_prefix("included_")
+      meter_included[meter_name] = value
+      meter_resets[meter_name] = "month"
+    end
     product = RecordingStudioStripe::CreateProduct.call(
       name: name || "#{type} #{interval} #{included} #{SecureRandom.hex(3)}",
       kind: "plan",
-      subscription_type: type
+      subscription_type: type,
+      included: meter_included,
+      resets: meter_resets
     )
     RecordingStudioStripe::CreatePrice.call(
       product: product,
       unit_amount: 1_000,
       interval: interval,
-      metadata: { "included_credits" => included.to_s }.merge(extra_metadata)
+      metadata: {}
     )
   end
 

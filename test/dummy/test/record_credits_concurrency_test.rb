@@ -14,7 +14,8 @@ class RecordCreditsConcurrencyTest < ActiveSupport::TestCase
       stripe_id: "prod_#{SecureRandom.hex(6)}",
       name: "Lock plan #{SecureRandom.hex(3)}",
       kind: "plan",
-      subscription_type: "studio"
+      subscription_type: "studio",
+      metadata: { "included_credits" => "100", "reset_credits" => "month" }
     )
     @price = RecordingStudioStripe::Price.create!(
       stripe_id: "price_#{SecureRandom.hex(6)}",
@@ -22,7 +23,7 @@ class RecordCreditsConcurrencyTest < ActiveSupport::TestCase
       unit_amount: 1_000,
       currency: "usd",
       interval: "month",
-      metadata: { "included_credits" => "100" }
+      metadata: {}
     )
     RecordingStudioStripe::ApplySubscription.call(
       root_recording: @root,
