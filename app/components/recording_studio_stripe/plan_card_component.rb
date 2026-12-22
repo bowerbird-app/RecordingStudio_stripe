@@ -12,7 +12,7 @@ module RecordingStudioStripe
     # Flatpack Card rejects style:, and its own flex class wins a normal grid utility.
     CARD_SUBGRID_ROWS = "h-full [display:grid]! [grid-template-rows:subgrid]! [grid-row:span_4]!"
 
-    def initialize(product:, interval:, subscription:, density: :cards, guest: false, signup_href: nil)
+    def initialize(product:, interval:, subscription:, density: :cards, guest: false, signup_href: nil, preview: false)
       super()
       @product = product
       @interval = interval
@@ -20,6 +20,7 @@ module RecordingStudioStripe
       @density = density.to_sym
       @guest = guest
       @signup_href = signup_href
+      @preview = preview
       validate_density!
     end
 
@@ -120,6 +121,7 @@ module RecordingStudioStripe
 
     def action
       return unless price
+      return preview_button if @preview
       return signup_link if @guest
       return current_button if current?
       return change_button if paid_subscription&.active?
@@ -161,10 +163,6 @@ module RecordingStudioStripe
                                    ))
                           ])
       end
-    end
-
-    def checkout_label
-      trial_offer? ? Copy.t("plans.try_now") : Copy.t("plans.choose_plan")
     end
 
     def change_button

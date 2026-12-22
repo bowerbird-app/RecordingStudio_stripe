@@ -113,9 +113,17 @@ module RecordingStudioStripe
       helpers.tag.div(class: checkout_outer_class, &)
     end
 
-    def plan_button(text:, style:, type: "button", href: nil)
-      options = { text: text, style: style, size: :md, type: type, class: control_width }
-      options[:href] = href if href
+    def checkout_label
+      trial_offer? ? Copy.t("plans.try_now") : Copy.t("plans.choose_plan")
+    end
+
+    def preview_button
+      plan_button(text: checkout_label, style: :primary, disabled: true)
+    end
+
+    def plan_button(text:, style:, type: "button", href: nil, disabled: false)
+      options = { text: text, style: style, size: :md, type: type, class: control_width, disabled: disabled }
+      options[:href] = href if href && !disabled
       control_box { render FlatPack::Button::Component.new(**options) }
     end
 

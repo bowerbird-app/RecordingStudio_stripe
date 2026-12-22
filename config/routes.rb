@@ -16,7 +16,10 @@ RecordingStudioStripe::Engine.routes.draw do
 
   namespace :admin do
     resources :products, only: %i[new create edit update] do
-      member { post :sync }
+      member do
+        post :sync
+        post :preview
+      end
     end
     resources :prices, only: %i[new create edit update]
     resources :complimentary_plans, only: %i[new create edit update]
