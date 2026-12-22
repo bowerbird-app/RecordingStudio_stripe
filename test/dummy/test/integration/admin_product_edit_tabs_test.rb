@@ -52,12 +52,67 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Trial days"
     refute_includes response.body, "Pricing card"
     refute_select "[data-controller='flat-pack--collapse']"
-    assert_includes response.body, "Hide on the card"
+    assert_includes response.body, "Card lines"
     assert_includes response.body, "Custom lines"
+    refute_includes response.body, "Hide on the card"
+    refute_includes response.body, "Custom order"
+    refute_select "textarea[name='plan_card[order]']"
     refute_includes response.body, "Plans page"
     assert_select "turbo-frame#plan-card-preview"
     assert_select "[data-controller='recording-studio-stripe--plan-card-preview']"
     assert_select "turbo-frame#plan-card-preview button[disabled]", text: "Choose plan"
+  end
+
+  test "display tab lists every card line in one orderable list" do
+    product = RecordingStudioStripe::Product.find_by!(name: "Starter")
+    product.assign_plan_card(product.plan_card_settings.merge(
+      "hide" => [ "meter:api_calls" ],
+      "order" => %w[meter:api_calls limit:press_kits],
+      "labels" => { "limit:press_kits" => "Room for three press kits" }
+    ))
+    product.save!
+
+    get "#{mount}/admin/products/#{product.id}/edit"
+
+    assert_response :success
+    list = "ul.flat-pack-list--orderable[data-controller~='flat-pack--list-orderable']"
+    assert_select "#{list}[data-flat-pack--list-orderable-handle-selector-value='[data-plan-card-line-handle]']"
+    assert_select "#{list}[data-flat-pack--list-orderable-orderable-url-value]", count: 0
+    keys = css_select("#{list} input[type=hidden][name='plan_card[order][]']").map { |input| input["value"] }
+    assert_equal %w[meter:api_calls limit:press_kits], keys.first(2)
+    assert_includes keys, "meter:ai_tokens"
+    assert_includes keys, "paywall:generate_image"
+
+    assert_select "#{list} > li#plan-card-line-meter-api_calls" do
+      assert_select "button[data-plan-card-line-handle][aria-label='Move API calls']"
+      assert_select "label", text: "API calls"
+      assert_select "input[type=checkbox][name='plan_card[hide][]'][value='meter:api_calls'][checked]"
+      assert_select "input[name='plan_card[labels][meter:api_calls]'][placeholder='10k api calls']"
+    end
+    assert_select "#{list} > li#plan-card-line-limit-press_kits" do
+      assert_select "label", text: "Press kits"
+      assert_select "input[type=checkbox][name='plan_card[hide][]'][value='limit:press_kits']:not([checked])"
+      assert_select "input[name='plan_card[labels][limit:press_kits]'][placeholder='3 press kits']" \
+                    "[value='Room for three press kits']"
+    end
+    assert_select "#{list} > li#plan-card-line-limit-max_file_bytes" do
+      assert_select "label", text: "Max file size"
+    end
+  end
+
+  test "an extra line sorts and hides in the list and keeps its own text editor" do
+    team = RecordingStudioStripe::Product.find_by!(name: "Team")
+    get "#{mount}/admin/products/#{team.id}/edit"
+
+    assert_response :success
+    assert_select "li#plan-card-line-extra-priority" do
+      assert_select "input[type=hidden][name='plan_card[order][]'][value='extra:priority']"
+      assert_select "input[type=checkbox][name='plan_card[hide][]'][value='extra:priority']"
+      assert_select "input[name='plan_card[labels][extra:priority]']", count: 0
+      assert_select ".fp-list-item-title", text: "Custom line"
+      assert_includes response.body, "Someone picks up the phone"
+    end
+    assert_select "input[name='plan_card[extras][0][text]'][value='Someone picks up the phone']"
   end
 
   test "saving a plan writes fields from every tab in one request" do
@@ -94,6 +149,50 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
     assert_equal "For a small desk", product.card_subtitle
   end
 
+  test "saving the card lines writes hide, order, and custom text" do
+    product = RecordingStudioStripe::Product.find_by!(name: "Starter")
+
+    patch "#{mount}/admin/products/#{product.id}", params: {
+      name: "Starter",
+      included: { ai_tokens: "1000000", api_calls: "10000" },
+      reset: { ai_tokens: "month", api_calls: "month" },
+      plan_card: {
+        hide: [ "meter:api_calls" ],
+        order: %w[meter:ai_tokens limit:press_kits meter:api_calls],
+        labels: {
+          "limit:press_kits" => "  Room for three press kits  ",
+          "meter:ai_tokens" => "",
+          "meter:api_calls" => ""
+        }
+      }
+    }
+
+    assert_redirected_to "/admin/screens/products"
+    settings = product.reload.plan_card_settings
+    assert_equal [ "meter:api_calls" ], settings["hide"]
+    assert_equal %w[meter:ai_tokens limit:press_kits meter:api_calls], settings["order"]
+    assert_equal({ "limit:press_kits" => "Room for three press kits" }, settings["labels"])
+    lines = RecordingStudioStripe::PlanFeatures.for(product, product.monthly_price).map(&:text)
+    assert_equal [ "1m ai tokens", "Room for three press kits" ], lines.first(2)
+    refute_includes lines, "3 press kits"
+    refute(lines.any? { |text| text.include?("api calls") })
+  end
+
+  test "clearing every custom text drops labels from the card" do
+    product = RecordingStudioStripe::Product.find_by!(name: "Starter")
+    product.assign_plan_card(product.plan_card_settings.merge("labels" => { "limit:press_kits" => "Old text" }))
+    product.save!
+
+    patch "#{mount}/admin/products/#{product.id}", params: {
+      name: "Starter",
+      plan_card: { order: %w[limit:press_kits], labels: { "limit:press_kits" => "" } }
+    }
+
+    assert_redirected_to "/admin/screens/products"
+    refute product.reload.plan_card_settings.key?("labels")
+    assert_includes RecordingStudioStripe::PlanFeatures.for(product, product.monthly_price).map(&:text), "3 press kits"
+  end
+
   test "pack edit keeps the short form without tabs" do
     pack = RecordingStudioStripe::Product.find_by!(name: "AI token packs")
     get "#{mount}/admin/products/#{pack.id}/edit"
@@ -108,6 +207,9 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
     refute_select "input[name='plan_card[title]']"
     refute_select "input[name=trial_days]"
     refute_select "turbo-frame#plan-card-preview"
+    refute_select "[data-controller~='flat-pack--list-orderable']"
+    refute_select "input[name='plan_card[order][]']"
+    refute_includes response.body, "Card lines"
     assert_select "button[type=submit]", text: "Save"
   end
 

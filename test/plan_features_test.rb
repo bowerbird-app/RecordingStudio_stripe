@@ -85,6 +85,34 @@ class PlanFeaturesTest < Minitest::Test
     assert_equal %w[paywall:generate_image limit:press_kits meter:ai_tokens meter:api_calls], lines.map(&:key)
   end
 
+  def test_custom_text_replaces_the_generated_line
+    labeled = product(card: { "labels" => { "limit:press_kits" => "Room for three press kits" } })
+    lines = RecordingStudioStripe::PlanFeatures.for(labeled, price)
+
+    assert_equal "Room for three press kits", lines.first.text
+    assert_equal "limit:press_kits", lines.first.key
+    assert_equal "rectangle-stack", lines.first.icon
+    assert_includes lines.map(&:text), "1m ai tokens"
+  end
+
+  def test_blank_custom_text_keeps_the_generated_line
+    blank = product(card: { "labels" => { "limit:press_kits" => "   " } })
+    lines = RecordingStudioStripe::PlanFeatures.for(blank, price)
+
+    assert_equal "3 press kits", lines.first.text
+  end
+
+  def test_custom_text_still_follows_hide_and_order
+    card = product(card: {
+                     "labels" => { "meter:ai_tokens" => "Plenty of AI", "meter:api_calls" => "Lots of calls" },
+                     "hide" => ["meter:api_calls"],
+                     "order" => ["meter:ai_tokens"]
+                   })
+    lines = RecordingStudioStripe::PlanFeatures.for(card, price)
+
+    assert_equal ["Plenty of AI", "3 press kits", "Generate an image"], lines.map(&:text)
+  end
+
   def test_appends_extras
     extra = product(card: {
                       "extras" => [{ "key" => "priority", "text" => "Someone picks up the phone", "icon" => "phone" }]

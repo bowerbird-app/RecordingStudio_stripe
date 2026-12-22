@@ -6,4 +6,4 @@ en:
     stripe:
       admin:
         plan_card:
-          hide_aria: "HOST hide aria boot guard"
+          lines_aria: "HOST lines aria boot guard"

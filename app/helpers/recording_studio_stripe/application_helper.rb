@@ -179,7 +179,7 @@ module RecordingStudioStripe
       return false unless product.respond_to?(:plan_card_settings)
 
       settings = product.plan_card_settings
-      Array(settings["hide"]).any? || Array(settings["order"]).any? || Array(settings["extras"]).any?
+      %w[hide order labels extras].any? { |key| settings[key].present? }
     end
 
     def stripe_plan_card_extra_rows(settings)

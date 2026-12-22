@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.3] - 2026-12-23
+
+### Changed
+- Admin plan Product Display and the new plan Pricing card list every card line in one Card lines list. That covers limits, meters, paywalls, and saved Custom lines. Each row shows the source name above the field, such as Press kits or Custom line. Drag a row or use ArrowUp and ArrowDown on its handle to reorder. Tick Hide to leave a line off the card. Type in a row to reword it. Blank keeps the automatic text. Hidden lines stay in the list. The live preview follows every change without saving. The separate Hide on the card checkboxes and the Custom order textarea are gone.
+- `plan_card` metadata gains an optional `labels` hash of line key to custom text. `PlanFeatures` swaps in that text before hide and order apply. Blank text is dropped and an empty hash is left out. `Product.drop_plan_card_token!` removes a dropped line from `labels` too.
+
+### Upgrade notes
+- Bump to **0.39.3**. No Stripe migration. Saved cards without `labels` read as before.
+- The form now posts `plan_card[order][]` once per line in list order. Controller params still accept the old newline `plan_card[order]` text. `PlanCardSettings.normalize` stores both as the same `order` array.
+- Hosts that overrode Admin `_plan_card` should move to the Card lines list. Field names are `plan_card[order][]`, `plan_card[hide][]`, and `plan_card[labels][<key>]`. Custom lines keep `plan_card[extras]`.
+- Locale keys `plan_card.hide_heading`, `hide_tooltip`, `hide_aria`, `custom_order`, and `custom_order_help` are gone. New keys are `plan_card.lines_heading`, `lines_tooltip`, `lines_aria`, `move_line`, `hide_line`, `hide_line_aria`, `custom_line`, and `custom_line_numbered`. Move host overrides to the new keys.
+- Compare [v0.39.2...v0.39.3](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.2...v0.39.3)
+
 ## [0.39.2] - 2026-12-23
 
 ### Changed

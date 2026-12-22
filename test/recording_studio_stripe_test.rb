@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioStripeTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.39.2", ::RecordingStudioStripe::VERSION
+    assert_equal "0.39.3", ::RecordingStudioStripe::VERSION
   end
 
   def test_engine_exists
@@ -102,10 +102,10 @@ class RecordingStudioStripeTest < Minitest::Test
 
     assert_includes root_lock, "flat_pack (0.2.1)"
     assert_includes root_lock, "tag: v0.2.1"
-    assert_includes root_lock, "recording_studio_stripe (0.39.2)"
+    assert_includes root_lock, "recording_studio_stripe (0.39.3)"
     assert_includes dummy_lock, "flat_pack (0.2.1)"
     assert_includes dummy_lock, "tag: v0.2.1"
-    assert_includes dummy_lock, "recording_studio_stripe (0.39.2)"
+    assert_includes dummy_lock, "recording_studio_stripe (0.39.3)"
   end
 
   def test_billing_application_controller_protects_forgery_before_controller_auth
@@ -644,6 +644,17 @@ class RecordingStudioStripeTest < Minitest::Test
     refute_includes source, "order(:name)"
   end
 
+  def test_plan_card_preview_refreshes_after_a_line_reorder
+    source = File.read(
+      File.expand_path(
+        "../app/javascript/recording_studio_stripe/controllers/plan_card_preview_controller.js", __dir__
+      )
+    )
+
+    assert_includes source, 'addEventListener("list:reordered", this.scheduleRefresh)'
+    assert_includes source, 'removeEventListener("list:reordered", this.scheduleRefresh)'
+  end
+
   def test_admin_plan_edit_names_the_plan_and_hides_card_keys
     edit = File.read(File.expand_path("../app/views/recording_studio_stripe/admin/products/edit.html.erb", __dir__))
     new_view = File.read(File.expand_path("../app/views/recording_studio_stripe/admin/products/new.html.erb", __dir__))
@@ -669,6 +680,18 @@ class RecordingStudioStripeTest < Minitest::Test
     refute_includes new_view, "show_collapse: false"
     assert_includes new_view, 't("recording_studio.stripe.admin.products.kind_label")'
     assert_includes card, "Collapse::Component"
+    assert_includes card, "FlatPack::List::Component"
+    assert_includes card, "orderable: true"
+    refute_includes card, "orderable_url"
+    assert_includes card, "plan_card[order][]"
+    assert_includes card, "plan_card[labels]"
+    assert_includes card, "label: row.source"
+    assert_includes card, "PlanCardRows.for"
+    refute_includes card, "TextArea::Component"
+    refute_includes card, "<button"
+    refute_includes card, "hide_heading"
+    refute_includes card, "custom_order"
+    assert_includes card, 't("recording_studio.stripe.admin.plan_card.lines_heading")'
     assert_includes card, 't("recording_studio.stripe.admin.plan_card.title")'
     assert_includes card, 't("recording_studio.stripe.admin.plan_card.extra_line")'
     assert_includes card, 't("recording_studio.stripe.admin.plan_card.extra_line_help")'

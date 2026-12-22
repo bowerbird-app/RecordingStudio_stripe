@@ -147,8 +147,20 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "What they get"
     assert_includes response.body, "Press kits"
     assert_includes response.body, "Pricing card"
-    assert_select "[data-controller='flat-pack--collapse']"
-    assert_includes response.body, "Hide on the card"
+    assert_select "[data-controller='flat-pack--collapse']" do
+      assert_select "ul.flat-pack-list--orderable[data-controller~='flat-pack--list-orderable']" do
+        assert_select "li#plan-card-line-limit-press_kits" do
+          assert_select "input[type=hidden][name='plan_card[order][]'][value='limit:press_kits']"
+          assert_select "input[type=checkbox][name='plan_card[hide][]'][value='limit:press_kits']:not([checked])"
+          assert_select "label", text: "Press kits"
+          assert_select "input[name='plan_card[labels][limit:press_kits]'][placeholder='Press kits']"
+        end
+      end
+    end
+    assert_includes response.body, "Card lines"
+    refute_includes response.body, "Hide on the card"
+    refute_includes response.body, "Custom order"
+    refute_select "textarea[name='plan_card[order]']"
     assert_includes response.body, "Custom lines"
     assert_includes response.body, "Extra bullets on the pricing card, next to the limits, usage, and features."
     assert_includes response.body, "Fill the blank row and save to add a line."
@@ -418,7 +430,7 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Display"
     refute_includes response.body, "Pricing card"
     refute_select "[data-controller='flat-pack--collapse']"
-    assert_includes response.body, "Hide on the card"
+    assert_includes response.body, "Card lines"
     assert_includes response.body, "Custom lines"
     assert_includes response.body, "New line"
     assert_includes response.body, "Line text"

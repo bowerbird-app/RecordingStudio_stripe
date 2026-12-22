@@ -46,7 +46,10 @@ class LocalesTest < Minitest::Test
     "admin.plan_card.what_it_says" => "Line text",
     "admin.plan_card.new_line" => "New line",
     "admin.plan_card.add_line" => "Add a new line",
-    "admin.plan_card.hide_aria" => "About hiding lines"
+    "admin.plan_card.lines_heading" => "Card lines",
+    "admin.plan_card.lines_aria" => "About card lines",
+    "admin.plan_card.hide_line" => "Hide",
+    "admin.plan_card.move_line" => "Move %{line}"
   }.freeze
   # rubocop:enable Style/FormatStringToken
 

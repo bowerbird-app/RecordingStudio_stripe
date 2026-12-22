@@ -30,7 +30,7 @@ module RecordingStudioStripe
     def lines
       return [fallback(Copy.t("plans.features.no_price"))] unless @price
 
-      visible = ordered(candidates.reject { |line| hidden?(line.key) })
+      visible = ordered(labeled(candidates).reject { |line| hidden?(line.key) })
       visible.presence || [fallback(Copy.t("plans.features.empty"))]
     end
 
@@ -38,6 +38,16 @@ module RecordingStudioStripe
 
     def candidates
       PlanFeatureCandidates.new(@product, @price, settings).lines
+    end
+
+    def labeled(lines)
+      labels = settings["labels"]
+      return lines unless labels.is_a?(Hash)
+
+      lines.map do |line|
+        text = labels[line.key].to_s.strip
+        text.present? ? line.with(text: text) : line
+      end
     end
 
     def hidden?(key)

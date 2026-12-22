@@ -357,11 +357,14 @@ en:
           included_with_unit: "Included %{label} each month (%{unit})"
         plan_card:
           title: Pricing card
-          hide_heading: Hide on the card
-          hide_tooltip: Hide a line on the card. The plan still includes it.
-          hide_aria: About hiding lines
-          custom_order: Custom order
-          custom_order_help: One line per row. Leave blank for the default order.
+          lines_heading: Card lines
+          lines_tooltip: Drag to reorder. Type over a line to reword it. Tick Hide to leave it off the card. The plan still includes it.
+          lines_aria: About card lines
+          move_line: "Move %{line}"
+          hide_line: Hide
+          hide_line_aria: "Hide %{line}"
+          custom_line: Custom line
+          custom_line_numbered: "Custom line %{number}"
           extra_line: Custom lines
           extra_line_help: Extra bullets on the pricing card, next to the limits, usage, and features. Fill the blank row and save to add a line. Clear the text on a line and save to remove it.
           what_it_says: Line text
