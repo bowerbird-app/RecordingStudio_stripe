@@ -20,7 +20,18 @@
 <% end %>
 
 <div class="flex w-full flex-col gap-6">
-  <%= form_with url: recording_studio_stripe.admin_product_path(@product), method: :patch, local: true, class: "flex w-full flex-col gap-6" do %>
+  <%= form_with url: recording_studio_stripe.admin_product_path(@product), method: :patch, local: true, class: "flex w-full flex-col gap-6", data: { controller: "flat-pack--unsaved-changes recording-studio-stripe--form-reorder" } do %>
+    <% if catalogue_writes_allowed? %>
+      <div>
+        <%= render FlatPack::Button::Component.new(
+          text: t("recording_studio.stripe.admin.common.save"),
+          style: :default,
+          size: :md,
+          type: "submit",
+          data: { "flat-pack--unsaved-changes-target": "submit" }
+        ) %>
+      </div>
+    <% end %>
     <% if @product.plan? %>
       <%= render FlatPack::Tabs::Component.new(default_tab: 0, variant: :underline) do |tabs| %>
         <% tabs.tab(label: t("recording_studio.stripe.admin.products.tab_name"), id: "name") do %>
@@ -104,16 +115,6 @@
           value: @product.description
         ) %>
         <%= render "listed" %>
-      </div>
-    <% end %>
-    <% if catalogue_writes_allowed? %>
-      <div class="max-w-xl">
-        <%= render FlatPack::Button::Component.new(
-          text: t("recording_studio.stripe.admin.common.save"),
-          style: :primary,
-          size: :md,
-          type: "submit"
-        ) %>
       </div>
     <% end %>
   <% end %>

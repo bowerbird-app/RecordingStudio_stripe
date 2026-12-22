@@ -31,8 +31,9 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
     assert_select "[role=tab]", text: "Display"
     assert_select "[role=tab]", count: 4
 
-    assert_select "form[action=?][method=post]", "#{mount}/admin/products/#{product.id}" do
+    assert_select "form[action=?][method=post][data-controller~='flat-pack--unsaved-changes'][data-controller~='recording-studio-stripe--form-reorder']", "#{mount}/admin/products/#{product.id}" do
       assert_select "input[name=_method][value=patch]"
+      assert_select "button[type=submit][data-fp-style=default][data-flat-pack--unsaved-changes-target=submit]", text: "Save"
       assert_select "input[name=name]"
       assert_select "select[name=subscription_type]"
       assert_select "input[name=description]"
@@ -44,8 +45,11 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
       assert_select "input[name=trial_unit_amount]"
       assert_select "input[name='plan_card[title]']"
       assert_select "input[name='plan_card[subtitle]']"
-      assert_select "button[type=submit]", text: "Save"
+      assert_select "button[type=submit]", text: "Save", count: 1
     end
+
+    form_html = css_select("form[action='#{mount}/admin/products/#{product.id}']").first.to_html
+    assert_operator form_html.index(">Save<"), :<, form_html.index('role="tablist"')
 
     refute_includes response.body, "Sync from Stripe"
     refute_includes response.body, "Paid trial"
@@ -201,16 +205,22 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "This pack does not open features."
     assert_select "[role=tab]", count: 0
     assert_select "[data-controller='flat-pack--tabs']", count: 0
-    assert_select "input[name=name]"
-    assert_select "input[name=description]"
-    assert_select "input[name=listed]"
+    assert_select "form[action=?][data-controller~='flat-pack--unsaved-changes'][data-controller~='recording-studio-stripe--form-reorder']", "#{mount}/admin/products/#{pack.id}" do
+      assert_select "button[type=submit][data-fp-style=default][data-flat-pack--unsaved-changes-target=submit]", text: "Save"
+      assert_select "input[name=name]"
+      assert_select "input[name=description]"
+      assert_select "input[name=listed]"
+      assert_select "button[type=submit]", text: "Save", count: 1
+    end
     refute_select "input[name='plan_card[title]']"
     refute_select "input[name=trial_days]"
     refute_select "turbo-frame#plan-card-preview"
     refute_select "[data-controller~='flat-pack--list-orderable']"
     refute_select "input[name='plan_card[order][]']"
     refute_includes response.body, "Card lines"
-    assert_select "button[type=submit]", text: "Save"
+
+    form_html = css_select("form[action='#{mount}/admin/products/#{pack.id}']").first.to_html
+    assert_operator form_html.index(">Save<"), :<, form_html.index('name="name"')
   end
 
   test "sync from Stripe sits in the page nav as a POST" do

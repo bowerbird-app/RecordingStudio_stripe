@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioStripeTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.39.3", ::RecordingStudioStripe::VERSION
+    assert_equal "0.39.4", ::RecordingStudioStripe::VERSION
   end
 
   def test_engine_exists
@@ -102,10 +102,10 @@ class RecordingStudioStripeTest < Minitest::Test
 
     assert_includes root_lock, "flat_pack (0.2.1)"
     assert_includes root_lock, "tag: v0.2.1"
-    assert_includes root_lock, "recording_studio_stripe (0.39.3)"
+    assert_includes root_lock, "recording_studio_stripe (0.39.4)"
     assert_includes dummy_lock, "flat_pack (0.2.1)"
     assert_includes dummy_lock, "tag: v0.2.1"
-    assert_includes dummy_lock, "recording_studio_stripe (0.39.3)"
+    assert_includes dummy_lock, "recording_studio_stripe (0.39.4)"
   end
 
   def test_billing_application_controller_protects_forgery_before_controller_auth
@@ -655,6 +655,18 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes source, 'removeEventListener("list:reordered", this.scheduleRefresh)'
   end
 
+  def test_form_reorder_tells_unsaved_changes_to_compare_again
+    source = File.read(
+      File.expand_path(
+        "../app/javascript/recording_studio_stripe/controllers/form_reorder_controller.js", __dir__
+      )
+    )
+
+    assert_includes source, 'addEventListener("list:reordered", this.notifyForm)'
+    assert_includes source, 'removeEventListener("list:reordered", this.notifyForm)'
+    assert_includes source, 'dispatchEvent(new Event("change", { bubbles: true }))'
+  end
+
   def test_admin_plan_edit_names_the_plan_and_hides_card_keys
     edit = File.read(File.expand_path("../app/views/recording_studio_stripe/admin/products/edit.html.erb", __dir__))
     new_view = File.read(File.expand_path("../app/views/recording_studio_stripe/admin/products/new.html.erb", __dir__))
@@ -672,6 +684,11 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes edit, "register_page_nav"
     assert_includes edit, "sync_admin_product_path"
     assert_includes edit, 't("recording_studio.stripe.admin.common.save")'
+    assert_includes edit, "flat-pack--unsaved-changes"
+    assert_includes edit, "recording-studio-stripe--form-reorder"
+    assert_includes edit, "style: :default"
+    assert_includes edit, "flat-pack--unsaved-changes-target"
+    assert_operator edit.index('t("recording_studio.stripe.admin.common.save")'), :<, edit.index("FlatPack::Tabs::Component")
     assert_includes edit, "show_collapse: false"
     assert_includes edit, "card_preview"
     assert_includes edit, "FlatPack::Grid::Component"
