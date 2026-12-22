@@ -284,6 +284,10 @@ en:
           edit_title: "Edit %{name}"
           edit_subtitle_plan: What this plan includes, and what the pricing card says.
           edit_subtitle_pack: This pack does not open features.
+          tab_name: Name
+          tab_features: Features
+          tab_trial: Trial
+          tab_display: Display
           kind_label: Plan or extra pack
           kind_plan: Plan
           kind_pack: Extra pack

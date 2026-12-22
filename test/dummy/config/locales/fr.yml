@@ -310,6 +310,10 @@ fr:
           edit_title: "Modifier %{name}"
           edit_subtitle_plan: Ce que cette offre inclut, et ce que la carte tarifaire affiche.
           edit_subtitle_pack: Ce pack n’ouvre pas de fonctionnalités.
+          tab_name: Nom
+          tab_features: Fonctions
+          tab_trial: Essai
+          tab_display: Affichage
           kind_label: Offre ou pack extra
           kind_plan: Offre
           kind_pack: Pack extra

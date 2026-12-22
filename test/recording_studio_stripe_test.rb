@@ -653,8 +653,13 @@ class RecordingStudioStripeTest < Minitest::Test
     helper = File.read(File.expand_path("../app/helpers/recording_studio_stripe/application_helper.rb", __dir__))
 
     assert_includes edit, 't("recording_studio.stripe.admin.products.edit_title"'
-    assert_includes edit, 't("recording_studio.stripe.admin.products.this_plan")'
-    assert_includes edit, 't("recording_studio.stripe.admin.products.what_they_get")'
+    assert_includes edit, "FlatPack::Tabs::Component"
+    assert_includes edit, 't("recording_studio.stripe.admin.products.tab_name")'
+    assert_includes edit, 't("recording_studio.stripe.admin.products.tab_features")'
+    assert_includes edit, 't("recording_studio.stripe.admin.products.tab_trial")'
+    assert_includes edit, 't("recording_studio.stripe.admin.products.tab_display")'
+    assert_includes edit, "register_page_nav"
+    assert_includes edit, "sync_admin_product_path"
     assert_includes edit, 't("recording_studio.stripe.admin.common.save")'
     assert_includes new_view, "recording_studio.stripe.admin.products.new_title"
     assert_includes new_view, 't("recording_studio.stripe.admin.products.kind_label")'
