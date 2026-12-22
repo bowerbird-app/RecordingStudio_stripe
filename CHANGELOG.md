@@ -7,8 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.1] - 2026-12-22
+
 ### Changed
 - Admin plan Product edit splits into four FlatPack tabs (Name, Features, Trial, Display) inside one Save form. The Trial tab drops the Paid trial heading. New plan still shows that heading. The Display tab shows the pricing card fields directly. New plan still keeps those fields in a Pricing card disclosure. Pack Product edit stays a short form. Sync from Stripe moves from under Save to a POST in the top nav.
+
+### Upgrade notes
+- Bump to **0.39.1**. No Stripe migration.
+- Hosts that overrode Admin plan Product edit should pick up the four tabs, the Trial heading drop, and the Display fields without the Pricing card disclosure. Field names, routes, and controller params are unchanged.
+- Hosts that copied the Sync from Stripe button under Save should move that POST into the page nav. It still shows only when Stripe is linked and catalogue writes are allowed.
+- Compare [v0.39.0...v0.39.1](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.0...v0.39.1)
 
 ## [0.39.0] - 2026-12-22
 
@@ -1019,7 +1027,8 @@ First product cut of Recording Studio Stripe. The repo started as the addon temp
 
 Template environment work. See git history if you still have a copy from the gem template.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.1...HEAD
+[0.39.1]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.0...v0.39.1
 [0.39.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.38.1...v0.39.0
 [0.38.1]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.38.0...v0.38.1
 [0.38.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.37.0...v0.38.0
