@@ -7,11 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.2] - 2026-12-23
+
+### Changed
+- The Display tab on plan edit shows a live pricing card preview. Unsaved Name, Features, Trial, and Display fields refresh that card through a Turbo Frame. The preview button is disabled. Preview does not save the Product or call Stripe.
+
+### Upgrade notes
+- Bump to **0.39.2**. No Stripe migration.
+- Hosts that overrode Admin plan Product edit pick up the live Display preview. Field names, routes, and controller params are unchanged. The engine registers the preview Stimulus controller on importmap.
+- Compare [v0.39.1...v0.39.2](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.1...v0.39.2)
+
 ## [0.39.1] - 2026-12-22
 
 ### Changed
 - Admin plan Product edit splits into four FlatPack tabs (Name, Features, Trial, Display) inside one Save form. The Trial tab drops the Paid trial heading. New plan still shows that heading. The Display tab shows the pricing card fields directly. New plan still keeps those fields in a Pricing card disclosure. Pack Product edit stays a short form. Sync from Stripe moves from under Save to a POST in the top nav.
-- The Display tab on plan edit shows a live Plans page card. Unsaved Name, Features, Trial, and Display fields refresh that card. The preview button is disabled. Preview does not save the Product or call Stripe.
 
 ### Upgrade notes
 - Bump to **0.39.1**. No Stripe migration.
@@ -1028,7 +1037,8 @@ First product cut of Recording Studio Stripe. The repo started as the addon temp
 
 Template environment work. See git history if you still have a copy from the gem template.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.2...HEAD
+[0.39.2]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.1...v0.39.2
 [0.39.1]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.0...v0.39.1
 [0.39.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.38.1...v0.39.0
 [0.38.1]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.38.0...v0.38.1
