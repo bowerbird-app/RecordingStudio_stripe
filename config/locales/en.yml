@@ -352,4 +352,4 @@ en:
           extra_line_help: Something the card should mention even if it does not unlock a feature.
           what_it_says: What it says
           what_it_says_placeholder: We'll call you back today
-          icon_help: A Flatpack icon name. Blank is a check.
+          icon_help: Blank is a check.

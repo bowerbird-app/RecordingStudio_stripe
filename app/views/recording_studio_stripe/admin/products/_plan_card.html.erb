@@ -68,11 +68,11 @@
           ) %>
         <% end %>
         <% stack.with_item do %>
-          <%= render FlatPack::TextInput::Component.new(
+          <%= render FlatPack::IconPicker::Component.new(
             name: "plan_card[extras][#{index}][icon]",
             label: t("recording_studio.stripe.admin.common.icon"),
             value: extra["icon"],
-            placeholder: "star",
+            include_blank: true,
             help_text: t("recording_studio.stripe.admin.plan_card.icon_help")
           ) %>
         <% end %>

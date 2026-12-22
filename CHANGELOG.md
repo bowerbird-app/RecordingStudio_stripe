@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-22
+
+### Changed
+- Admin product forms pick the extra-line icon with `FlatPack::IconPicker::Component`. The field name stays `plan_card[extras][index][icon]`. A stored Heroicon name such as `star` or `phone` still fills the field. A blank value still saves no icon, and the public card still draws a check.
+- The `flat_pack` gemspec floor is `>= 0.2.1`. Development and dummy pins move from GitHub tag `v0.2.0` to `v0.2.1`.
+
+### Upgrade notes
+- Bump to **0.38.0**. No Stripe migration
+- Install FlatPack `0.2.1` or newer. FlatPack `0.1.x` no longer satisfies this gem
+- Reload Flatpack CSS and JavaScript so the `flat-pack--icon-picker` controller loads. An importmap that pins Flatpack controllers with `pin_all_from` picks up the new file. An esbuild host that copied the register list adds `icon_picker_controller` and registers `flat-pack--icon-picker`
+- Compare [v0.37.0...v0.38.0](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.37.0...v0.38.0)
+
 ## [0.37.0] - 2026-12-21
 
 ### Added
@@ -977,7 +989,8 @@ First product cut of Recording Studio Stripe. The repo started as the addon temp
 
 Template environment work. See git history if you still have a copy from the gem template.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.37.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.38.0...HEAD
+[0.38.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.1...v0.37.0
 [0.36.1]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.36.0...v0.36.1
 [0.36.0]: https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.35.0...v0.36.0

@@ -158,6 +158,12 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Create"
     assert_select "input[name='plan_card[subtitle]']"
     assert_includes response.body, "Shows under the name on the pricing card."
+    assert_select "[data-controller='flat-pack--icon-picker']"
+    assert_select "input[type='hidden'][name='plan_card[extras][0][icon]'][value='']"
+    assert_select "input[type='text'][name='plan_card[extras][0][icon]']", count: 0
+    assert_select ".fp-icon-picker__clear"
+    assert_includes response.body, "Blank is a check."
+    refute_includes response.body, "A Flatpack icon name."
     refute_includes response.body, "What this plan opens"
     refute_includes response.body, "On the plan card"
     refute_includes response.body, "Someone picks up the phone"
@@ -437,6 +443,7 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     assert_nil starter.card_subtitle
     assert_equal [ "meter:api_calls" ], starter.plan_card_settings["hide"]
     assert_equal "A human answers when you ring", starter.plan_card_settings["extras"].first["text"]
+    assert_equal "phone", starter.plan_card_settings["extras"].first["icon"]
     assert_equal "a_human_answers_when_you_ring", starter.plan_card_settings["extras"].first["key"]
   end
 
@@ -452,6 +459,11 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     assert_select "input[name='plan_card[extras][1][text]']"
     assert_select "input[name='plan_card[extras][2][text]']", count: 0
     assert_select "input[type='hidden'][name='plan_card[extras][0][key]']"
+    assert_select "[data-controller='flat-pack--icon-picker']", count: 2
+    assert_select "input[type='hidden'][name='plan_card[extras][0][icon]'][value='phone']"
+    assert_select "input[type='hidden'][name='plan_card[extras][1][icon]'][value='']"
+    assert_select "input[type='text'][name='plan_card[extras][0][icon]']", count: 0
+    assert_includes response.body, "Blank is a check."
   end
 
   test "allowance Products ignore paywall ticks" do

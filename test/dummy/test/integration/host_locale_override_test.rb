@@ -30,7 +30,7 @@ class HostLocaleOverrideTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Host icon tip wins"
-    refute_includes response.body, "A Flatpack icon name. Blank is a check."
+    refute_includes response.body, "Blank is a check."
     assert_equal "Host icon tip wins",
                  I18n.t("recording_studio.stripe.admin.plan_card.icon_help")
   ensure
@@ -39,13 +39,13 @@ class HostLocaleOverrideTest < ActionDispatch::IntegrationTest
   end
 
   test "default english returns after host override is removed" do
-    assert_equal "A Flatpack icon name. Blank is a check.",
+    assert_equal "Blank is a check.",
                  I18n.t("recording_studio.stripe.admin.plan_card.icon_help")
 
     get RecordingStudioStripe.configuration.mount_path + "/admin/products/new"
 
     assert_response :success
-    assert_includes response.body, "A Flatpack icon name. Blank is a check."
+    assert_includes response.body, "Blank is a check."
     refute_includes response.body, "Host icon tip wins"
   end
 
