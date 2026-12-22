@@ -84,6 +84,8 @@ class PlanCardRowsTest < Minitest::Test
 
     assert_equal "extra:priority", rows.first.key
     assert_equal "Someone picks up the phone", rows.first.text
+    assert_predicate rows.first, :extra?
+    refute_predicate rows.second, :extra?
   end
 
   def test_a_new_plan_lists_every_line_by_name
