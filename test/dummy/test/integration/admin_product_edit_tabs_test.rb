@@ -48,6 +48,11 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
     end
 
     refute_includes response.body, "Sync from Stripe"
+    refute_includes response.body, "Paid trial"
+    assert_includes response.body, "Trial days"
+    assert_includes response.body, "Pricing card"
+    assert_includes response.body, "Hide on the card"
+    assert_includes response.body, "Custom lines"
   end
 
   test "saving a plan writes fields from every tab in one request" do

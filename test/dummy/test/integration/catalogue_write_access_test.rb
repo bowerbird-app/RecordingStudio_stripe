@@ -213,7 +213,8 @@ class CatalogueWriteAccessTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Edit Pro"
-    assert_includes response.body, "Paid trial"
+    assert_includes response.body, "Trial days"
+    refute_includes response.body, "Paid trial"
     assert_select "form[action*='admin/products'] button[type=submit]", count: 0
 
     get "#{mount}/admin/prices/new", params: { product_id: @pro.id }

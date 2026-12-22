@@ -58,7 +58,7 @@
         <% end %>
 
         <% tabs.tab(label: t("recording_studio.stripe.admin.products.tab_trial"), id: "trial") do %>
-          <%= render "trial" %>
+          <%= render "trial", show_heading: false %>
         <% end %>
 
         <% tabs.tab(label: t("recording_studio.stripe.admin.products.tab_display"), id: "display") do %>

@@ -423,7 +423,7 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Add a new line"
     assert_select "fieldset legend", text: "New line"
     assert_includes response.body, "Save"
-    assert_includes response.body, "Paid trial"
+    refute_includes response.body, "Paid trial"
     assert_includes response.body, "Trial days"
     assert_includes response.body, "Trial amount in cents"
     refute_includes response.body, "What this plan opens"
