@@ -3,12 +3,6 @@
 <% end %>
 <% content_for :title, t("recording_studio.stripe.billing.title") %>
 <% content_for :subtitle, billing_subtitle(@lines) %>
-<% flat_pack_page_nav(
-  round: true,
-  style: :default,
-  anchor_href: main_app.root_path,
-  anchor_tooltip: t("recording_studio.stripe.nav.close")
-) %>
 
 <div class="flex w-full flex-col gap-6">
   <% if @waiting_on_stripe %>

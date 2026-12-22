@@ -4,9 +4,7 @@
   round: true,
   style: :default,
   back_href: main_app.plans_path,
-  back_tooltip: t("recording_studio.stripe.change.back"),
-  anchor_href: main_app.root_path,
-  anchor_tooltip: t("recording_studio.stripe.nav.close")
+  back_tooltip: t("recording_studio.stripe.change.back")
 ) %>
 
 <%= render RecordingStudioStripe::PlanChangeComponent.new(change: @change) %>

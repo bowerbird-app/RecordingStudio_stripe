@@ -173,20 +173,33 @@ class RecordingStudioStripeTest < Minitest::Test
     refute File.exist?(override), "dummy should render Recording Studio's default layout"
   end
 
-  def test_customer_screens_set_close_to_home
+  def test_customer_screens_omit_the_close_anchor
     billing = File.read(File.expand_path("../app/views/recording_studio_stripe/billing/show.html.erb", __dir__))
     usage = File.read(File.expand_path("../app/views/recording_studio_stripe/usage/show.html.erb", __dir__))
     plans = File.read(File.expand_path("../app/views/recording_studio_stripe/plans/index.html.erb", __dir__))
-    change = File.read(File.expand_path("../app/views/recording_studio_stripe/subscriptions/edit.html.erb", __dir__))
+    change = File.read(
+      File.expand_path("../app/views/recording_studio_stripe/subscriptions/edit.html.erb", __dir__)
+    )
+    cancel = File.read(
+      File.expand_path("../app/views/recording_studio_stripe/subscriptions/confirm_cancel.html.erb", __dir__)
+    )
+    not_configured = File.read(
+      File.expand_path("../app/views/recording_studio_stripe/errors/not_configured.html.erb", __dir__)
+    )
 
-    assert_includes billing, "anchor_href: main_app.root_path"
+    [billing, usage, plans, change, cancel, not_configured].each do |view_source|
+      refute_includes view_source, "anchor_href:"
+      refute_includes view_source, "anchor_tooltip:"
+    end
+
+    refute_includes billing, "flat_pack_page_nav"
     assert_includes billing, "content_for :title"
     refute_includes billing, "back_href:"
     refute_includes billing, "PageTitle::Component"
-    assert_includes usage, "anchor_href: main_app.root_path"
+    refute_includes usage, "flat_pack_page_nav"
     assert_includes usage, "title: nil"
     refute_includes usage, "back_href:"
-    assert_includes plans, "anchor_href: main_app.root_path"
+    refute_includes plans, "flat_pack_page_nav"
     assert_includes plans, "align: :center"
     assert_includes plans, "recording_studio.stripe.plans.title"
     assert_includes plans, "recording_studio.stripe.plans.subtitle"
@@ -195,10 +208,13 @@ class RecordingStudioStripeTest < Minitest::Test
     refute_includes plans, "title: nil"
     refute_includes plans, "content_for :title"
     refute_includes plans, "back_href:"
-    assert_includes change, "anchor_href: main_app.root_path"
+    refute_includes not_configured, "flat_pack_page_nav"
     assert_includes change, "back_href: main_app.plans_path"
+    assert_includes change, "back_tooltip: t(\"recording_studio.stripe.change.back\")"
     assert_includes change, "@change.title"
     assert_includes change, "@change.subtitle"
+    assert_includes cancel, "back_href: recording_studio_stripe.root_path"
+    assert_includes cancel, "back_tooltip: t(\"recording_studio.stripe.cancel.back\")"
   end
 
   def test_dummy_login_layout_keeps_flatpack_assets_without_tight_main_offset
@@ -448,7 +464,8 @@ class RecordingStudioStripeTest < Minitest::Test
     rescue_source = File.read(File.expand_path("../lib/recording_studio_stripe/plan_limit_rescue.rb", __dir__))
 
     assert_includes view_source, "UsageComponent"
-    assert_includes view_source, "anchor_href: main_app.root_path"
+    refute_includes view_source, "anchor_href:"
+    refute_includes view_source, "flat_pack_page_nav"
     assert_includes view_source, "content_for :title"
     refute_includes view_source, "CurrentPlanComponent"
     refute_includes view_source, "Manage billing on Stripe"
