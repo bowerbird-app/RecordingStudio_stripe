@@ -348,8 +348,11 @@ en:
           hide_aria: About hiding lines
           custom_order: Custom order
           custom_order_help: One line per row. Leave blank for the default order.
-          extra_line: Extra line
-          extra_line_help: Something the card should mention even if it does not unlock a feature.
-          what_it_says: What it says
+          extra_line: Custom lines
+          extra_line_help: Extra bullets on the pricing card, next to the limits, usage, and features. Fill the blank row and save to add a line. Clear the text on a line and save to remove it.
+          what_it_says: Line text
           what_it_says_placeholder: We'll call you back today
-          icon_help: Blank is a check.
+          icon_help: Leave blank for a check.
+          new_line: New line
+          saved_line: "Line %{number}"
+          add_line: Add a new line

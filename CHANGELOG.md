@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Admin Pricing card names extra bullets Custom lines. Each line groups its text and icon. A saved line is numbered. When a saved line exists, the blank row is Add a new line. Fill that row and save to add a line. Clear the text on a line and save to remove it. Field names stay `plan_card[extras][index][key]`, `[text]`, and `[icon]`.
+
 ## [0.38.0] - 2026-12-22
 
 ### Changed

@@ -644,7 +644,14 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes card, "Collapse::Component"
     assert_includes card, 't("recording_studio.stripe.admin.plan_card.title")'
     assert_includes card, 't("recording_studio.stripe.admin.plan_card.extra_line")'
+    assert_includes card, 't("recording_studio.stripe.admin.plan_card.extra_line_help")'
     assert_includes card, 't("recording_studio.stripe.admin.plan_card.what_it_says")'
+    assert_includes card, 't("recording_studio.stripe.admin.plan_card.saved_line"'
+    assert_includes card, 't("recording_studio.stripe.admin.plan_card.add_line")'
+    assert_includes card, 't("recording_studio.stripe.admin.plan_card.new_line")'
+    assert_includes card, "FlatPack::Card::Component"
+    assert_includes card, "FlatPack::Fieldset::Component"
+    assert_includes card, "plan_card[extras]"
     refute_includes card, "Also show"
     refute_includes card, "label: \"Key\""
     assert_includes helper, "stripe_plan_card_open?"
