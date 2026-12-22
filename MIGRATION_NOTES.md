@@ -12,6 +12,10 @@
 - FlatPack `>= 0.2.1` (admin product icon picker). This repo pins GitHub tag `v0.2.1` (`~> 0.2`). UsageMeter `limit: 0` and Button form submit still need `0.1.360` or newer, which `0.2.1` includes
 - Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
 
+## 0.39.4
+
+`0.39.4` does not add a Stripe migration. Admin Product edit puts Save above the form, and above the tabs on a plan. Save starts as FlatPack's default button and switches to primary when a field or Card line order differs from the saved Product. Restoring the saved values returns Save to default. Hosts that overrode that form should pick up the same Save placement and FlatPack `flat-pack--unsaved-changes`. Field names, routes, and controller params are unchanged. Reload JavaScript so the Card line reorder controller loads.
+
 ## 0.39.3
 
 `0.39.3` does not add a Stripe migration. Admin plan Product Display and the new plan Pricing card edit card lines in one Card lines list. Each row shows the source name above the field, then reorders, hides, or rewords that line. `plan_card` metadata gains an optional `labels` hash of line key to custom text. Saved cards without it read as before. The form posts `plan_card[order][]` in list order. The old newline `plan_card[order]` text is still accepted and stored as the same `order` array.

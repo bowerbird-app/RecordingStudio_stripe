@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.4] - 2026-12-22
+
+### Changed
+- Admin Product edit puts Save above the form. On a plan that is above the Name, Features, Trial, and Display tabs. Save uses FlatPack's default button until a field or Card line order differs from the saved Product, then it uses the primary button. Putting every field and the line order back returns Save to default. Save stays clickable in both states.
+
+### Upgrade notes
+- Bump to **0.39.4**. No Stripe migration.
+- Hosts that overrode Admin Product edit should move Save above the tabs and attach FlatPack `flat-pack--unsaved-changes`. Field names, routes, and controller params are unchanged. The engine registers the Card line reorder Stimulus controller on importmap so a drag or ArrowUp / ArrowDown still marks the form unsaved.
+- Compare [v0.39.3...v0.39.4](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.3...v0.39.4)
+
 ## [0.39.3] - 2026-12-23
 
 ### Changed
