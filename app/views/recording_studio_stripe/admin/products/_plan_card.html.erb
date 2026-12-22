@@ -1,49 +1,79 @@
 <% if @kind != "allowance" && (@product.nil? || @product.plan?) %>
   <% selected_type = @product&.subscription_type.presence || params[:subscription_type].presence || RecordingStudioStripe::SubscriptionTypes.keys.first %>
   <% settings = @product&.plan_card_settings || {} %>
-  <% hidden = Array(settings["hide"]) %>
   <% extras = stripe_plan_card_extra_rows(settings) %>
   <% saved_extra_count = extras.count { |extra| extra["text"].present? } %>
+  <% line_rows = RecordingStudioStripe::PlanCardRows.for(product: @product, subscription_type: selected_type) %>
   <% plan_card_fields = capture do %>
     <%= render FlatPack::Collection::Component.new(as: :list, layout: :stack, gap: :md) do |stack| %>
       <% stack.with_item do %>
         <%= render FlatPack::SectionTitle::Component.new(
-          title: t("recording_studio.stripe.admin.plan_card.hide_heading"),
+          title: t("recording_studio.stripe.admin.plan_card.lines_heading"),
           size: :sm,
           spacing: :none,
           level: :h3
         ) do |heading| %>
           <% heading.with_trailing do %>
             <%= render FlatPack::Tooltip::Component.new(
-              text: t("recording_studio.stripe.admin.plan_card.hide_tooltip"),
+              text: t("recording_studio.stripe.admin.plan_card.lines_tooltip"),
               placement: :top
             ) do %>
-              <button type="button" class="inline-flex items-center text-[var(--surface-muted-content-color)]" aria-label="<%= t("recording_studio.stripe.admin.plan_card.hide_aria") %>">
-                <%= render FlatPack::Shared::IconComponent.new(name: :question, size: :sm) %>
-              </button>
+              <%= render FlatPack::Button::Component.new(
+                icon: "question-mark-circle",
+                icon_only: true,
+                style: :ghost,
+                size: :xs,
+                aria: { label: t("recording_studio.stripe.admin.plan_card.lines_aria") }
+              ) %>
             <% end %>
           <% end %>
         <% end %>
       <% end %>
-      <% RecordingStudioStripe::PlanFeatures.hide_options(subscription_type: selected_type).each do |key, label| %>
+      <% if line_rows.any? %>
         <% stack.with_item do %>
-          <%= render FlatPack::Checkbox::Component.new(
-            name: "plan_card[hide][]",
-            value: key,
-            checked: hidden.include?(key),
-            label: label
-          ) %>
+          <%= render FlatPack::List::Component.new(
+            orderable: true,
+            handle_selector: "[data-plan-card-line-handle]",
+            divider: true,
+            align: :center
+          ) do %>
+            <% line_rows.each do |row| %>
+              <%= render FlatPack::List::Item.new(
+                id: "plan-card-line-#{row.key.parameterize}",
+                leading: render(FlatPack::Button::Component.new(
+                  icon: "bars-3",
+                  icon_only: true,
+                  style: :ghost,
+                  size: :sm,
+                  aria: {
+                    label: t("recording_studio.stripe.admin.plan_card.move_line", line: row.text),
+                    keyshortcuts: "ArrowUp ArrowDown"
+                  },
+                  data: { plan_card_line_handle: true }
+                )),
+                trailing: render(FlatPack::Checkbox::Component.new(
+                  name: "plan_card[hide][]",
+                  value: row.key,
+                  checked: row.hidden,
+                  label: t("recording_studio.stripe.admin.plan_card.hide_line"),
+                  aria: { label: t("recording_studio.stripe.admin.plan_card.hide_line_aria", line: row.text) }
+                ))
+              ) do %>
+                <%= hidden_field_tag "plan_card[order][]", row.key, id: nil %>
+                <% if row.extra? %>
+                  <%= render FlatPack::Text::Component.new(text: row.text, size: :sm) %>
+                <% else %>
+                  <%= render FlatPack::TextInput::Component.new(
+                    name: "plan_card[labels][#{row.key}]",
+                    value: row.label,
+                    placeholder: row.text,
+                    aria: { label: t("recording_studio.stripe.admin.plan_card.line_text_aria", line: row.text) }
+                  ) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
         <% end %>
-      <% end %>
-      <% stack.with_item do %>
-        <%= render FlatPack::TextArea::Component.new(
-          name: "plan_card[order]",
-          label: t("recording_studio.stripe.admin.plan_card.custom_order"),
-          value: Array(settings["order"]).join("\n"),
-          rows: 4,
-          placeholder: "limit:press_kits\nmeter:ai_tokens\npaywall:generate_image",
-          help_text: t("recording_studio.stripe.admin.plan_card.custom_order_help")
-        ) %>
       <% end %>
       <% stack.with_item do %>
         <%= render FlatPack::SectionTitle::Component.new(

@@ -14,11 +14,13 @@ export default class extends Controller {
     this.scheduleRefresh = this.scheduleRefresh.bind(this)
     this.form?.addEventListener("input", this.scheduleRefresh)
     this.form?.addEventListener("change", this.scheduleRefresh)
+    this.form?.addEventListener("list:reordered", this.scheduleRefresh)
   }
 
   disconnect() {
     this.form?.removeEventListener("input", this.scheduleRefresh)
     this.form?.removeEventListener("change", this.scheduleRefresh)
+    this.form?.removeEventListener("list:reordered", this.scheduleRefresh)
     clearTimeout(this.timer)
     this.abortController?.abort()
   }

@@ -383,11 +383,13 @@ fr:
           included_with_unit: "%{label} inclus chaque mois (%{unit})"
         plan_card:
           title: Carte tarifaire
-          hide_heading: Masquer sur la carte
-          hide_tooltip: Masquez une ligne sur la carte. L’offre l’inclut toujours.
-          hide_aria: À propos du masquage des lignes
-          custom_order: Ordre personnalisé
-          custom_order_help: Une ligne par rangée. Laissez vide pour l’ordre par défaut.
+          lines_heading: Lignes de la carte
+          lines_tooltip: Glissez pour changer l’ordre. Tapez sur une ligne pour la reformuler. Cochez Masquer pour la retirer de la carte. L’offre l’inclut toujours.
+          lines_aria: À propos des lignes de la carte
+          move_line: "Déplacer %{line}"
+          line_text_aria: "Texte de la carte pour %{line}"
+          hide_line: Masquer
+          hide_line_aria: "Masquer %{line}"
           extra_line: Lignes personnalisées
           extra_line_help: Puces en plus sur la carte tarifaire, à côté des limites, de l’usage et des fonctions. Remplissez la rangée vide et enregistrez pour ajouter une ligne. Videz le texte d’une ligne et enregistrez pour la retirer.
           what_it_says: Texte de la ligne
