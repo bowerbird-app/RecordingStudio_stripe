@@ -12,6 +12,10 @@
 - FlatPack `>= 0.2.1` (admin product icon picker). This repo pins GitHub tag `v0.2.1` (`~> 0.2`). UsageMeter `limit: 0` and Button form submit still need `0.1.360` or newer, which `0.2.1` includes
 - Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
 
+## 0.39.1
+
+`0.39.1` does not add a Stripe migration. Admin plan Product edit uses four FlatPack tabs in one Save form: Name, Features, Trial, and Display. Pack Product edit stays the short form. Sync from Stripe is a POST in the top nav when Stripe is linked and catalogue writes are allowed. Field names, routes, and controller params are unchanged.
+
 ## 0.39.0
 
 Recurring meter allowances move from the Price to the Product. Set `included_<meter>` and `reset_<meter>` (`week`, `month`, or `year`) on each plan Product. Blank `reset_<meter>` with a positive include defaults to `month`. Monthly and yearly Prices on that Product share the include. Unused included amounts do not roll into the next reset window.
