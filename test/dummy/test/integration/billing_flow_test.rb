@@ -80,7 +80,7 @@ class BillingFlowTest < ActionDispatch::IntegrationTest
     assert_interval_pill_track
     assert_select "[data-plan-group-heading]", count: 2
     assert_select "[data-plan-group-heading].items-center", count: 2
-    assert_select "a[href='/'][aria-label='Close']"
+    refute_select "a[aria-label='Close']"
     assert_includes response.body, "items-stretch"
     assert_includes response.body, "lg:grid-cols-3"
     assert_select "form[action*='checkout'][data-turbo=false]"
@@ -367,7 +367,8 @@ class BillingFlowTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Keep this plan"
     refute_select "a", text: "Cancel"
     assert_select "form[action*='subscription']"
-    assert_select "a[href='/'][aria-label='Close']"
+    refute_select "a[aria-label='Close']"
+    assert_select "a[href='/plans'][aria-label='Pricing']"
   end
 
   test "downgrade confirmation names the renewal" do
@@ -446,18 +447,18 @@ class BillingFlowTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "You're on"
   end
 
-  test "billing close goes home" do
+  test "billing has no close anchor" do
     get "/billing"
 
     assert_response :success
-    assert_select "a[href='/'][aria-label='Close']"
+    refute_select "a[aria-label='Close']"
   end
 
-  test "usage close goes home" do
+  test "usage has no close anchor" do
     get "/billing/usage"
 
     assert_response :success
-    assert_select "a[href='/'][aria-label='Close']"
+    refute_select "a[aria-label='Close']"
     assert_select "[data-usage='true']"
     refute_includes response.body, "Usage this period"
     refute_includes response.body, "Studio usage"
@@ -1071,6 +1072,8 @@ class BillingFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "You keep it until October 12, 2026."
     assert_includes response.body, "Cancel at period end"
     assert_includes response.body, "Keep this plan"
+    refute_select "a[aria-label='Close']"
+    assert_select "a[href='/billing/'][aria-label='Billing']"
 
     post recording_studio_stripe.subscription_cancel_path, params: { subscription_type: "studio" }
 

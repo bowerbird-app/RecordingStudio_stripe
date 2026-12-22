@@ -4,9 +4,7 @@
   round: true,
   style: :default,
   back_href: recording_studio_stripe.root_path,
-  back_tooltip: t("recording_studio.stripe.cancel.back"),
-  anchor_href: main_app.root_path,
-  anchor_tooltip: t("recording_studio.stripe.nav.close")
+  back_tooltip: t("recording_studio.stripe.cancel.back")
 ) %>
 
 <%= render RecordingStudioStripe::CancelPlanComponent.new(cancel: @cancel) %>
