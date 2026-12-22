@@ -12,6 +12,12 @@
 - FlatPack `>= 0.2.1` (admin product icon picker). This repo pins GitHub tag `v0.2.1` (`~> 0.2`). UsageMeter `limit: 0` and Button form submit still need `0.1.360` or newer, which `0.2.1` includes
 - Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
 
+## 0.39.3
+
+`0.39.3` does not add a Stripe migration. Admin plan Product Display and the new plan Pricing card edit card lines in one Card lines list. Each row reorders, hides, or rewords one line. `plan_card` metadata gains an optional `labels` hash of line key to custom text. Saved cards without it read as before. The form posts `plan_card[order][]` in list order. The old newline `plan_card[order]` text is still accepted and stored as the same `order` array.
+
+Hosts that overrode Admin `_plan_card` should switch to the list. Its fields are `plan_card[order][]`, `plan_card[hide][]`, and `plan_card[labels][<key>]`. Locale keys `plan_card.hide_heading`, `hide_tooltip`, `hide_aria`, `custom_order`, and `custom_order_help` are gone. Use `lines_heading`, `lines_tooltip`, `lines_aria`, `move_line`, `line_text_aria`, `hide_line`, and `hide_line_aria`.
+
 ## 0.39.2
 
 `0.39.2` does not add a Stripe migration. Admin plan Product Display shows a live pricing card preview. Unsaved Name, Features, Trial, and Display fields refresh that card through a Turbo Frame. Preview does not save the Product or call Stripe. Field names, routes, and controller params are unchanged.

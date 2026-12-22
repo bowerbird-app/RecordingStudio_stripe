@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioStripeTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.39.2", ::RecordingStudioStripe::VERSION
+    assert_equal "0.39.3", ::RecordingStudioStripe::VERSION
   end
 
   def test_engine_exists
@@ -102,10 +102,10 @@ class RecordingStudioStripeTest < Minitest::Test
 
     assert_includes root_lock, "flat_pack (0.2.1)"
     assert_includes root_lock, "tag: v0.2.1"
-    assert_includes root_lock, "recording_studio_stripe (0.39.2)"
+    assert_includes root_lock, "recording_studio_stripe (0.39.3)"
     assert_includes dummy_lock, "flat_pack (0.2.1)"
     assert_includes dummy_lock, "tag: v0.2.1"
-    assert_includes dummy_lock, "recording_studio_stripe (0.39.2)"
+    assert_includes dummy_lock, "recording_studio_stripe (0.39.3)"
   end
 
   def test_billing_application_controller_protects_forgery_before_controller_auth
