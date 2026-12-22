@@ -1,12 +1,5 @@
 <% recording_studio_background_image(RecordingStudioStripe.configuration.plans_background_image) %>
 
-<% flat_pack_page_nav(
-  round: true,
-  style: :default,
-  anchor_href: main_app.root_path,
-  anchor_tooltip: t("recording_studio.stripe.nav.close")
-) %>
-
 <%= render RecordingStudioStripe::PlansComponent.new(
   groups: @groups,
   align: :center,

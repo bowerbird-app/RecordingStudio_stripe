@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Admin Pricing card names extra bullets Custom lines. Each line groups its text and icon. A saved line is numbered. When a saved line exists, the blank row is Add a new line. Fill that row and save to add a line. Clear the text on a line and save to remove it. Field names stay `plan_card[extras][index][key]`, `[text]`, and `[icon]`.
+- Customer screens no longer pass `anchor_href` or `anchor_tooltip` into `flat_pack_page_nav`. `/plans`, `/billing`, `/billing/usage`, and the not-configured page drop that call. Change plan and cancel keep `back_href` and `back_tooltip`.
+
+### Upgrade notes
+- Hosts that copied those customer views should drop the hard-coded close URL. Change plan still goes back to `/plans`. Cancel still goes back to billing.
+- `recording_studio.stripe.nav.close` stays in the gem locale so a host helper can still label a close control.
 
 ## [0.38.0] - 2026-12-22
 
