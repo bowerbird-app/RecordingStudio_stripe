@@ -19,7 +19,7 @@ class RecordingStudioStripeTest < Minitest::Test
   def test_gemspec_pins_recording_studio_accessible_and_stripe
     gemspec = File.read(File.expand_path("../recording_studio_stripe.gemspec", __dir__))
 
-    assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.1.360"'
+    assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.2.1"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.0", "< 8.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_accessible", ">= 0.43.1", "< 1.0"'
     assert_includes gemspec, 'spec.add_dependency "view_component", ">= 4.14", "< 5"'
@@ -73,7 +73,7 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes gemfile, 'gem "recording_studio_logs", "~> 0.8"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"'
     assert_includes gemfile, 'gem "flat_pack", "~> 0.2"'
-    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.2.0"'
+    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.2.1"'
     assert_includes gemfile, 'gem "view_component", "4.19.0"'
     refute_includes gemfile, "widen_recording_studio_requirement"
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_Internationalization", tag: "v0.3.1"'
@@ -87,7 +87,7 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes gemfile, 'gem "recording_studio_accessible", "~> 0.56"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.56.0"'
     assert_includes gemfile, 'gem "flat_pack", "~> 0.2"'
-    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.2.0"'
+    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.2.1"'
     assert_includes gemfile, 'gem "recording_studio_metrics", "~> 0.10"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.10.0"'
     assert_includes gemfile, 'gem "recording_studio_trashable", "~> 1.2"'
@@ -96,15 +96,15 @@ class RecordingStudioStripeTest < Minitest::Test
     refute_includes gemfile, "widen_recording_studio_requirement"
   end
 
-  def test_lockfiles_pin_flat_pack_0_1_341
+  def test_lockfiles_pin_flat_pack_0_2_1
     root_lock = File.read(File.expand_path("../Gemfile.lock", __dir__))
     dummy_lock = File.read(File.expand_path("dummy/Gemfile.lock", __dir__))
 
-    assert_includes root_lock, "flat_pack (0.2.0)"
-    assert_includes root_lock, "tag: v0.2.0"
+    assert_includes root_lock, "flat_pack (0.2.1)"
+    assert_includes root_lock, "tag: v0.2.1"
     assert_includes root_lock, "recording_studio_stripe (0.37.0)"
-    assert_includes dummy_lock, "flat_pack (0.2.0)"
-    assert_includes dummy_lock, "tag: v0.2.0"
+    assert_includes dummy_lock, "flat_pack (0.2.1)"
+    assert_includes dummy_lock, "tag: v0.2.1"
     assert_includes dummy_lock, "recording_studio_stripe (0.37.0)"
   end
 

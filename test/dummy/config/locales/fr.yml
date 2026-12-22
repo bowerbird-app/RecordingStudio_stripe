@@ -378,4 +378,4 @@ fr:
           extra_line_help: Quelque chose que la carte doit mentionner même sans débloquer une fonctionnalité.
           what_it_says: Ce que ça dit
           what_it_says_placeholder: On vous rappelle aujourd’hui
-          icon_help: Un nom d’icône Flatpack. Vide = une coche.
+          icon_help: Vide, c’est une coche.
