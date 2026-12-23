@@ -55,6 +55,7 @@ fr:
       plans:
         title: Tarifs
         subtitle: Mensuel ou annuel. Vous pourrez changer plus tard.
+        subtitle_single_interval: Choisissez une offre. Vous pourrez changer plus tard.
         empty_title: Pas encore de tarifs
         empty_description: L’équipe ajoute les offres dans l’admin. Revenez quand le magasin est garni.
         no_price_yet: "Pas encore de tarif %{interval}"

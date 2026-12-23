@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 module RecordingStudioStripe
-  VERSION = "0.39.5"
+  VERSION = "0.39.6"
 end

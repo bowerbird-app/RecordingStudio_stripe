@@ -1,10 +1,13 @@
 <% recording_studio_background_image(RecordingStudioStripe.configuration.plans_background_image) %>
+<% stripe = RecordingStudioStripe.configuration %>
+<% plans_title = stripe.plans_title.nil? ? RecordingStudioStripe::Copy::UNSET : stripe.plans_title %>
+<% plans_subtitle = stripe.plans_subtitle.nil? ? RecordingStudioStripe::Copy::UNSET : stripe.plans_subtitle %>
 
 <%= render RecordingStudioStripe::PlansComponent.new(
   groups: @groups,
   align: :center,
-  title: t("recording_studio.stripe.plans.title"),
-  subtitle: t("recording_studio.stripe.plans.subtitle"),
+  title: plans_title,
+  subtitle: plans_subtitle,
   guest: @guest_plans,
   signup_href: @signup_href
 ) %>
