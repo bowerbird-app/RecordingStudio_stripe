@@ -354,8 +354,11 @@ fr:
           save: Enregistrer le tarif
         trial:
           title: Essai payant
+          offer: Proposer un essai
           days: Jours d’essai
+          days_placeholder: ex. 14
           amount_cents: Montant d’essai en cents
+          amount_placeholder: ex. 100
           help: Ils paient ça maintenant. Le tarif de l’offre commence à la fin de l’essai.
         limits:
           help: Vide veut dire aucun. Mensuel et annuel partagent ce chiffre.

@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioStripeTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.39.4", ::RecordingStudioStripe::VERSION
+    assert_equal "0.39.5", ::RecordingStudioStripe::VERSION
   end
 
   def test_engine_exists
@@ -102,10 +102,10 @@ class RecordingStudioStripeTest < Minitest::Test
 
     assert_includes root_lock, "flat_pack (0.2.1)"
     assert_includes root_lock, "tag: v0.2.1"
-    assert_includes root_lock, "recording_studio_stripe (0.39.4)"
+    assert_includes root_lock, "recording_studio_stripe (0.39.5)"
     assert_includes dummy_lock, "flat_pack (0.2.1)"
     assert_includes dummy_lock, "tag: v0.2.1"
-    assert_includes dummy_lock, "recording_studio_stripe (0.39.4)"
+    assert_includes dummy_lock, "recording_studio_stripe (0.39.5)"
   end
 
   def test_billing_application_controller_protects_forgery_before_controller_auth
@@ -653,6 +653,19 @@ class RecordingStudioStripeTest < Minitest::Test
 
     assert_includes source, 'addEventListener("list:reordered", this.scheduleRefresh)'
     assert_includes source, 'removeEventListener("list:reordered", this.scheduleRefresh)'
+  end
+
+  def test_trial_offer_controller_hides_fields_and_clears_disabled_inputs
+    source = File.read(
+      File.expand_path(
+        "../app/javascript/recording_studio_stripe/controllers/trial_offer_controller.js", __dir__
+      )
+    )
+
+    assert_includes source, "this.fieldsTarget.hidden = !on"
+    assert_includes source, "input.disabled = !on"
+    assert_includes source, "this.clearDaysTarget.disabled = on"
+    assert_includes source, "this.clearAmountTarget.disabled = on"
   end
 
   def test_form_reorder_tells_unsaved_changes_to_compare_again
