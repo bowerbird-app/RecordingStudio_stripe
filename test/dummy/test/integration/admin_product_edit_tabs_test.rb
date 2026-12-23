@@ -41,8 +41,10 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
       assert_select "input[name='paywall_names[]']"
       assert_select "input[name='limits[press_kits]']"
       assert_select "input[name='included[ai_tokens]']"
-      assert_select "input[name=trial_days]"
-      assert_select "input[name=trial_unit_amount]"
+      assert_select "input[name=trial_offered][role=switch]:not([checked])"
+      assert_select "[data-recording-studio-stripe--trial-offer-target=fields][hidden]"
+      assert_select "input[name=trial_days][disabled]"
+      assert_select "input[name=trial_unit_amount][disabled]"
       assert_select "input[name='plan_card[title]']"
       assert_select "input[name='plan_card[subtitle]']"
       assert_select "button[type=submit]", text: "Save", count: 1
@@ -53,7 +55,10 @@ class AdminProductEditTabsTest < ActionDispatch::IntegrationTest
 
     refute_includes response.body, "Sync from Stripe"
     refute_includes response.body, "Paid trial"
+    assert_includes response.body, "Offer a trial"
     assert_includes response.body, "Trial days"
+    refute_includes response.body, 'placeholder="14"'
+    refute_includes response.body, 'placeholder="100"'
     refute_includes response.body, "Pricing card"
     refute_select "[data-controller='flat-pack--collapse']"
     assert_includes response.body, "Card lines"

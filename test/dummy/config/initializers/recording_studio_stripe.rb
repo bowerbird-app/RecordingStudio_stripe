@@ -44,8 +44,7 @@ RecordingStudioStripe.configure do |config|
       "label" => "Press kits",
       "recordable_type" => "PressKit",
       "subscription_type" => "studio",
-      "icon" => "rectangle-stack",
-      "plan_line" => "%{quantity} press kits"
+      "icon" => "rectangle-stack"
     },
     "max_file_bytes" => {
       "label" => "Max file size",

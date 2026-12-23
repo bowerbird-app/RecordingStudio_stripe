@@ -1,5 +1,12 @@
 <% if @kind != "allowance" && (@product.nil? || @product.plan?) %>
   <% trial = @product&.trial %>
+  <% trial_on = if params.key?(:trial_offered)
+                  ActiveModel::Type::Boolean.new.cast(params[:trial_offered])
+                elsif params.key?(:trial_days) || params.key?(:trial_unit_amount)
+                  params[:trial_days].present?
+                else
+                  trial&.offered?
+                end %>
   <% days_value = params.key?(:trial_days) ? params[:trial_days] : (trial&.offered? ? trial.days : nil) %>
   <% amount_value = params.key?(:trial_unit_amount) ? params[:trial_unit_amount] : (trial&.offered? ? trial.unit_amount : nil) %>
   <% if local_assigns.fetch(:show_heading, true) %>
@@ -10,19 +17,44 @@
       class: "my-0"
     ) %>
   <% end %>
-  <div class="flex flex-col gap-4">
-    <%= render FlatPack::TextInput::Component.new(
-      name: "trial_days",
-      label: t("recording_studio.stripe.admin.trial.days"),
-      value: days_value,
-      placeholder: "14"
+  <div
+    class="flex flex-col gap-4"
+    data-controller="recording-studio-stripe--trial-offer"
+    data-action="change->recording-studio-stripe--trial-offer#sync"
+  >
+    <%= render FlatPack::Switch::Component.new(
+      name: "trial_offered",
+      label: t("recording_studio.stripe.admin.trial.offer"),
+      checked: trial_on
     ) %>
-    <%= render FlatPack::TextInput::Component.new(
-      name: "trial_unit_amount",
-      label: t("recording_studio.stripe.admin.trial.amount_cents"),
-      value: amount_value,
-      placeholder: "100",
-      help_text: t("recording_studio.stripe.admin.trial.help")
-    ) %>
+    <div
+      class="flex flex-col gap-4"
+      data-recording-studio-stripe--trial-offer-target="fields"
+      <%= "hidden" unless trial_on %>
+    >
+      <%= render FlatPack::TextInput::Component.new(
+        name: "trial_days",
+        label: t("recording_studio.stripe.admin.trial.days"),
+        value: days_value,
+        placeholder: t("recording_studio.stripe.admin.trial.days_placeholder"),
+        disabled: !trial_on
+      ) %>
+      <%= render FlatPack::TextInput::Component.new(
+        name: "trial_unit_amount",
+        label: t("recording_studio.stripe.admin.trial.amount_cents"),
+        value: amount_value,
+        placeholder: t("recording_studio.stripe.admin.trial.amount_placeholder"),
+        help_text: t("recording_studio.stripe.admin.trial.help"),
+        disabled: !trial_on
+      ) %>
+    </div>
+    <%= hidden_field_tag :trial_days, "",
+          id: nil,
+          disabled: trial_on,
+          data: { recording_studio_stripe__trial_offer_target: "clearDays" } %>
+    <%= hidden_field_tag :trial_unit_amount, "",
+          id: nil,
+          disabled: trial_on,
+          data: { recording_studio_stripe__trial_offer_target: "clearAmount" } %>
   </div>
 <% end %>

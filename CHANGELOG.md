@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.5] - 2026-12-23
+
+### Changed
+- Admin plan Trial uses a FlatPack switch labelled Offer a trial. The switch starts off when the plan has no trial. Trial days and Trial amount in cents stay hidden until the switch is on. Those fields use `e.g. 14` and `e.g. 100` as placeholders. Saving with the switch off clears an existing trial. The same switch is on plan edit and new plan.
+- Default plan card lines inflect the host label. Quantity 1 uses the singular (`1 press kit`). Any other quantity uses the plural (`3 press kits`). Byte sizes, per-item ceilings, and a custom `plan_line` keep their current wording. A per-line `plan_card` label still replaces the automatic text.
+
+### Upgrade notes
+- Bump to **0.39.5**. No Stripe migration.
+- Hosts that overrode Admin `_trial` should add the Offer a trial switch and hide the day and amount fields when it is off. Saving still posts `trial_days` and `trial_unit_amount`. Empty days still clears the trial. Reload JavaScript so the trial offer Stimulus controller loads.
+- Hosts that omit `plan_line` pick up the automatic singular and plural. A custom `plan_line` is unchanged.
+- Compare [v0.39.4...v0.39.5](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.4...v0.39.5)
+
 ## [0.39.4] - 2026-12-22
 
 ### Changed

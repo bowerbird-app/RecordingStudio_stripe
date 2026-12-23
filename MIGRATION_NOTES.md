@@ -12,6 +12,10 @@
 - FlatPack `>= 0.2.1` (admin product icon picker). This repo pins GitHub tag `v0.2.1` (`~> 0.2`). UsageMeter `limit: 0` and Button form submit still need `0.1.360` or newer, which `0.2.1` includes
 - Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
 
+## 0.39.5
+
+`0.39.5` does not add a Stripe migration. Admin plan Trial hides Trial days and Trial amount in cents behind an Offer a trial switch. The switch is off when the plan has no trial. Saving with the switch off posts empty `trial_days` and `trial_unit_amount`, which still clears the trial. Hosts that overrode `_trial` should add that switch. Reload JavaScript so the trial offer controller loads. Default plan card lines now say `1 press kit` and `3 press kits` when the host omits `plan_line`. Custom `plan_line` text is unchanged.
+
 ## 0.39.4
 
 `0.39.4` does not add a Stripe migration. Admin Product edit puts Save above the form, and above the tabs on a plan. Save starts as FlatPack's default button and switches to primary when a field or Card line order differs from the saved Product. Restoring the saved values returns Save to default. Hosts that overrode that form should pick up the same Save placement and FlatPack `flat-pack--unsaved-changes`. Field names, routes, and controller params are unchanged. Reload JavaScript so the Card line reorder controller loads.

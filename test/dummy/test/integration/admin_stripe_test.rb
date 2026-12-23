@@ -170,8 +170,13 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Add a new line"
     refute_includes response.body, "Extra line"
     assert_includes response.body, "Paid trial"
+    assert_includes response.body, "Offer a trial"
+    assert_select "input[name='trial_offered'][role=switch]:not([checked])"
+    assert_select "[data-recording-studio-stripe--trial-offer-target=fields][hidden]"
     assert_includes response.body, "Trial days"
     assert_includes response.body, "Trial amount in cents"
+    assert_select "input[name='trial_days'][placeholder='e.g. 14'][disabled]"
+    assert_select "input[name='trial_unit_amount'][placeholder='e.g. 100'][disabled]"
     assert_includes response.body, "They pay this now. The plan price starts when the trial ends."
     assert_includes response.body, "Blank means none. Monthly and yearly share this number."
     assert_includes response.body, "Create"
@@ -384,6 +389,41 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     RecordingStudioStripe.configuration.site_admin_recording = previous
   end
 
+  test "turning the trial switch off clears an existing trial" do
+    pro = RecordingStudioStripe::Product.find_by!(name: "Pro")
+    assert pro.trial.offered?
+
+    patch RecordingStudioStripe.configuration.mount_path + "/admin/products/#{pro.id}", params: {
+      name: "Pro",
+      description: pro.description,
+      listed: "1",
+      paywall_names: pro.paywalls.map(&:name),
+      trial_days: "",
+      trial_unit_amount: ""
+    }
+
+    assert_redirected_to "/admin/screens/products"
+    pro.reload
+    refute pro.trial.offered?
+    assert_nil pro.trial.fee_price
+  end
+
+  test "a failed save keeps the trial switch on from submitted params" do
+    starter = RecordingStudioStripe::Product.find_by!(name: "Starter")
+
+    patch RecordingStudioStripe.configuration.mount_path + "/admin/products/#{starter.id}", params: {
+      name: "Starter",
+      trial_offered: "1",
+      trial_days: "soon",
+      trial_unit_amount: "100"
+    }
+
+    assert_response :unprocessable_entity
+    assert_select "input[name='trial_offered'][role=switch][checked]"
+    refute_select "[data-recording-studio-stripe--trial-offer-target=fields][hidden]"
+    assert_select "input[name='trial_days'][value='soon']:not([disabled])"
+  end
+
   test "staff can save a paid trial on a new plan" do
     assert_difference -> { RecordingStudioStripe::Product.count }, 1 do
       post RecordingStudioStripe.configuration.mount_path + "/admin/products", params: {
@@ -408,8 +448,12 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     get RecordingStudioStripe.configuration.mount_path + "/admin/products/#{pro.id}/edit"
 
     assert_response :success
-    assert_select "input[name='trial_days'][value='14']"
-    assert_select "input[name='trial_unit_amount'][value='100']"
+    assert_select "input[name='trial_offered'][role=switch][checked]"
+    refute_select "[data-recording-studio-stripe--trial-offer-target=fields][hidden]"
+    assert_select "input[name='trial_days'][value='14']:not([disabled])"
+    assert_select "input[name='trial_unit_amount'][value='100']:not([disabled])"
+    assert_select "input[name='trial_days'][placeholder='e.g. 14']"
+    assert_select "input[name='trial_unit_amount'][placeholder='e.g. 100']"
   end
 
   test "staff can edit a Product and tick paywalls" do

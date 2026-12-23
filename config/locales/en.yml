@@ -328,8 +328,11 @@ en:
           save: Save Price
         trial:
           title: Paid trial
+          offer: Offer a trial
           days: Trial days
+          days_placeholder: e.g. 14
           amount_cents: Trial amount in cents
+          amount_placeholder: e.g. 100
           help: They pay this now. The plan price starts when the trial ends.
         limits:
           help: Blank means none. Monthly and yearly share this number.
