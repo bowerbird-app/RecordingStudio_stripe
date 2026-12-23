@@ -106,6 +106,7 @@ class LocalesTest < Minitest::Test
     I18n.with_locale(:en) do
       assert_equal "Pricing", Copy.t("plans.title")
       assert_equal "Monthly or yearly. You can switch later.", Copy.t("plans.subtitle")
+      assert_equal "Pick a plan. You can switch later.", Copy.t("plans.subtitle_single_interval")
       assert_equal "Current plan", Copy.t("plans.current_plan")
       assert_equal "What\u2019s included", Copy.t("plans.included")
       assert_equal "You’re on the new plan.", Copy.t("notices.on_new_plan")

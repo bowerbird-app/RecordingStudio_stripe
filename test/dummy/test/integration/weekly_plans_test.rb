@@ -89,7 +89,8 @@ class WeeklyPlansTest < ActionDispatch::IntegrationTest
       )
     )
 
-    assert_includes html, ">Weekly<"
+    refute_includes html, ">Weekly<"
+    refute_includes html, "fp-pill-button-slots"
     assert_includes html, "$7"
     assert_includes html, "/wk"
     refute_includes html, ">Monthly<"
@@ -103,7 +104,10 @@ class WeeklyPlansTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "a", text: "Yearly", count: 0
+    assert_select "[data-plan-group='studio'] a", text: "Weekly"
     assert_select "[data-plan-group='studio'] a", text: "Monthly"
+    assert_select "[data-plan-group='inbox'] a", text: "Monthly", count: 0
+    assert_select "[data-plan-group='inbox'] .fp-pill-button-slots", count: 0
     assert_select "[data-plan-group='studio'] p", text: "$9/mo"
     assert_select "[data-plan-group='inbox'] p", text: "$25/mo"
   end

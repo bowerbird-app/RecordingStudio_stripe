@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioStripeTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.39.5", ::RecordingStudioStripe::VERSION
+    assert_equal "0.39.6", ::RecordingStudioStripe::VERSION
   end
 
   def test_engine_exists
@@ -102,10 +102,10 @@ class RecordingStudioStripeTest < Minitest::Test
 
     assert_includes root_lock, "flat_pack (0.2.1)"
     assert_includes root_lock, "tag: v0.2.1"
-    assert_includes root_lock, "recording_studio_stripe (0.39.5)"
+    assert_includes root_lock, "recording_studio_stripe (0.39.6)"
     assert_includes dummy_lock, "flat_pack (0.2.1)"
     assert_includes dummy_lock, "tag: v0.2.1"
-    assert_includes dummy_lock, "recording_studio_stripe (0.39.5)"
+    assert_includes dummy_lock, "recording_studio_stripe (0.39.6)"
   end
 
   def test_billing_application_controller_protects_forgery_before_controller_auth
@@ -201,8 +201,9 @@ class RecordingStudioStripeTest < Minitest::Test
     refute_includes usage, "back_href:"
     refute_includes plans, "flat_pack_page_nav"
     assert_includes plans, "align: :center"
-    assert_includes plans, "recording_studio.stripe.plans.title"
-    assert_includes plans, "recording_studio.stripe.plans.subtitle"
+    assert_includes plans, "plans_title"
+    assert_includes plans, "plans_subtitle"
+    assert_includes plans, "Copy::UNSET"
     assert_includes plans, "recording_studio_background_image"
     assert_includes plans, "plans_background_image"
     refute_includes plans, "title: nil"
@@ -339,6 +340,8 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes template, "usage_path"
     assert_includes template, "usage_costs"
     assert_includes template, "plans_background_image"
+    assert_includes template, "plans_title"
+    assert_includes template, "plans_subtitle"
     assert_includes template, "config.public_plans"
     assert_includes template, "config.public_plans_signup_path"
     assert_includes template, "config.site_admin_recording"
@@ -618,7 +621,7 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes component, "PlanCardComponent::SUBGRID_ROWS"
     assert_includes component, "row-gap: 1rem"
     assert_includes component, "text-center"
-    assert_includes component, 'Copy.value(@subtitle, "plans.subtitle").presence'
+    assert_includes component, "Copy.value(@subtitle, default_plans_subtitle_key).presence"
     assert_includes component, "fp-on-backdrop"
     assert_includes component, "show_group_headings?"
     assert_includes component, "populated_groups"
@@ -628,10 +631,13 @@ class RecordingStudioStripeTest < Minitest::Test
     assert_includes display, "track: true"
     assert_includes display, "style: :primary"
     assert_includes display, "PlansComponent::PILL_TRACK_CLASS"
+    assert_includes display, "items.size < 2"
+    assert_includes display, "plans.subtitle_single_interval"
     assert_includes component, "intervals:"
     assert_includes component, "Catalog.sorted_plans"
     assert_includes plans_view, "align: :center"
-    assert_includes plans_view, "recording_studio.stripe.plans.title"
+    assert_includes plans_view, "plans_title"
+    assert_includes plans_view, "plans_subtitle"
     refute_includes plans_view, "title: \"Plans\""
     assert_includes pricing_view, "align: :center"
   end

@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.6] - 2026-12-23
+
+### Added
+- `/plans` reads `config.plans_title` and `config.plans_subtitle`. Both default to nil, which keeps the locale title (`Pricing`) and subtitle. A set title or subtitle wins. An empty subtitle is left off the heading.
+
+### Changed
+- When the default subtitle is in use and the displayed plans offer fewer than two billing intervals, `/plans` uses `recording_studio.stripe.plans.subtitle_single_interval` (`Pick a plan. You can switch later.`) instead of `Monthly or yearly. You can switch later.`
+- The Monthly / Yearly pill bar stays off when a group offers fewer than two intervals. Plan cards for that one interval still render. A group with two or more intervals still shows the pill bar.
+
+### Upgrade notes
+- Bump to **0.39.6**. No Stripe migration.
+- Optional: set `config.plans_title` and `config.plans_subtitle` to override `/plans` copy. Leave them nil to keep the locale. Set `plans_subtitle` to `""` to hide that line.
+- Hosts that copied `/plans` should pass `config.plans_title` and `config.plans_subtitle` when they are set, and leave `PlansComponent` `title:` / `subtitle:` unset when they are nil so the locale and the single-interval subtitle still apply. Direct `PlansComponent.new(title:, subtitle:)` callers keep `Copy::UNSET`, `nil`, and explicit strings.
+- Hosts that overrode `recording_studio.stripe.plans.subtitle` should add `subtitle_single_interval` if a catalog can offer only one interval.
+- Compare [v0.39.5...v0.39.6](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.5...v0.39.6)
+
 ## [0.39.5] - 2026-12-23
 
 ### Changed

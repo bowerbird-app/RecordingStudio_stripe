@@ -98,6 +98,9 @@ RecordingStudioStripe.configure do |config|
   # end
   # Decorative backdrop for /plans. Blank leaves that page unchanged.
   # config.plans_background_image = "/plans-backdrop.svg"
+  # /plans title and subtitle. nil follows the locale. "" hides the subtitle.
+  # config.plans_title = "Pricing"
+  # config.plans_subtitle = "Pick a plan. You can switch later."
   # Logged-out /plans. Off by default. A signed-in visit with a billing root stays on checkout.
   # public_plans_signup_path is a host path, or a zero-argument callable (instance_exec
   # on the plans controller). Sign up does not add a plan or return_to.

@@ -12,6 +12,10 @@
 - FlatPack `>= 0.2.1` (admin product icon picker). This repo pins GitHub tag `v0.2.1` (`~> 0.2`). UsageMeter `limit: 0` and Button form submit still need `0.1.360` or newer, which `0.2.1` includes
 - Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
 
+## 0.39.6
+
+`0.39.6` does not add a Stripe migration. `/plans` reads optional `config.plans_title` and `config.plans_subtitle`. Nil keeps the locale. An empty subtitle hides that line. When the default subtitle is in use and the displayed plans offer fewer than two intervals, the page uses `plans.subtitle_single_interval`. The interval pill bar stays off until a group offers two or more intervals. Direct `PlansComponent` `title:` and `subtitle:` callers keep `Copy::UNSET`, `nil`, and explicit strings.
+
 ## 0.39.5
 
 `0.39.5` does not add a Stripe migration. Admin plan Trial hides Trial days and Trial amount in cents behind an Offer a trial switch. The switch is off when the plan has no trial. Saving with the switch off posts empty `trial_days` and `trial_unit_amount`, which still clears the trial. Hosts that overrode `_trial` should add that switch. Reload JavaScript so the trial offer controller loads. Default plan card lines now say `1 press kit` and `3 press kits` when the host omits `plan_line`. Custom `plan_line` text is unchanged.

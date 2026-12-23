@@ -28,6 +28,16 @@ module RecordingStudioStripe
       }
     end
 
+    def default_plans_subtitle_key
+      offered_plan_intervals.many? ? "plans.subtitle" : "plans.subtitle_single_interval"
+    end
+
+    def offered_plan_intervals
+      populated_groups.flat_map do |group|
+        PlanIntervals.offered(Array(group_value(group, :products)), intervals: interval_limit(group))
+      end.uniq
+    end
+
     def interval_pills(interval, products, hrefs, label, intervals)
       items = PlanIntervalPills.items(
         interval: interval,
@@ -38,7 +48,7 @@ module RecordingStudioStripe
         label: label,
         intervals: intervals
       )
-      return if items.empty?
+      return if items.size < 2
 
       render FlatPack::Button::Pill::Component.new(
         items: items,

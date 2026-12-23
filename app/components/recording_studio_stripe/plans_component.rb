@@ -54,7 +54,7 @@ module RecordingStudioStripe
 
       title = render FlatPack::PageTitle::Component.new(
         title: Copy.value(@title, "plans.title"),
-        subtitle: Copy.value(@subtitle, "plans.subtitle").presence,
+        subtitle: Copy.value(@subtitle, default_plans_subtitle_key).presence,
         variant: :h1,
         size: :display,
         class: aligned_class("mb-0 pb-0 w-full text-center fp-on-backdrop", "mb-0 pb-0 fp-on-backdrop"),

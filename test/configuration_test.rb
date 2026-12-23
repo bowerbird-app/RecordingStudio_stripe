@@ -224,6 +224,20 @@ class ConfigurationTest < Minitest::Test
     assert_nil @configuration.plans_background_image
   end
 
+  def test_plans_title_and_subtitle_default_to_nil
+    assert_nil @configuration.plans_title
+    assert_nil @configuration.plans_subtitle
+
+    @configuration.plans_title = "Studio plans"
+    @configuration.plans_subtitle = "Pick a seat."
+    assert_equal "Studio plans", @configuration.plans_title
+    assert_equal "Pick a seat.", @configuration.plans_subtitle
+
+    @configuration.merge!(plans_title: nil, plans_subtitle: "")
+    assert_nil @configuration.plans_title
+    assert_equal "", @configuration.plans_subtitle
+  end
+
   def test_layout_accepts_nil_string_false_and_keyword_callable
     assert_nil @configuration.layout
 

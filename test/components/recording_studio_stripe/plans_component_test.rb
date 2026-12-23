@@ -92,6 +92,108 @@ module RecordingStudioStripe
       assert_nil(pill.ancestors.find { |node| node["class"].to_s.split.include?("fp-on-backdrop") })
     end
 
+    test "a single offered interval hides the pill bar and uses the interval-neutral subtitle" do
+      product = RecordingStudioStripe::Product.find_by!(name: "Pro")
+      html = ApplicationController.render(
+        RecordingStudioStripe::PlansComponent.new(
+          groups: [
+            {
+              products: [product],
+              monthly_href: "/plans",
+              yearly_href: "/plans?interval=year"
+            }
+          ],
+          intervals: %w[month]
+        ),
+        layout: false
+      )
+
+      fragment = Nokogiri::HTML.fragment(html)
+      heading = fragment.at_css("[data-plans-heading]")
+      assert_equal "Pricing", heading.at_css("h1").text
+      assert_equal "Pick a plan. You can switch later.", heading.at_css("p").text
+      assert_empty fragment.css("[data-fp-style='primary'].fp-pill-button-slots")
+      refute_includes html, ">Monthly<"
+      refute_includes html, ">Yearly<"
+      assert_includes html, "Pro"
+    end
+
+    test "multi-group monthly-only catalogs hide each group's pill bar" do
+      studio = RecordingStudioStripe::Product.find_by!(name: "Pro")
+      inbox = RecordingStudioStripe::Product.find_by!(name: "Inbox")
+      html = ApplicationController.render(
+        RecordingStudioStripe::PlansComponent.new(
+          groups: [
+            {
+              key: "studio",
+              label: "Studio",
+              products: [studio],
+              monthly_href: "/plans",
+              yearly_href: "/plans?interval=year"
+            },
+            {
+              key: "inbox",
+              label: "Inbox",
+              products: [inbox],
+              monthly_href: "/plans?interval[inbox]=month",
+              yearly_href: "/plans?interval[inbox]=year"
+            }
+          ],
+          intervals: %w[month]
+        ),
+        layout: false
+      )
+
+      fragment = Nokogiri::HTML.fragment(html)
+      heading = fragment.at_css("[data-plans-heading]")
+      assert_equal "Pick a plan. You can switch later.", heading.at_css("p").text
+      assert_empty fragment.css("[data-fp-style='primary'].fp-pill-button-slots")
+      titles = fragment.css("[data-plan-group-heading] .fp-section-title").map { |node| node.text.squish }
+      assert_equal %w[Studio Inbox], titles
+      assert_includes html, "Pro"
+      assert_includes html, "Inbox"
+    end
+
+    test "an explicit subtitle still wins on a single-interval catalog" do
+      product = RecordingStudioStripe::Product.find_by!(name: "Pro")
+      html = ApplicationController.render(
+        RecordingStudioStripe::PlansComponent.new(
+          products: [product],
+          monthly_href: "/plans",
+          yearly_href: "/plans?interval=year",
+          intervals: %w[month],
+          title: "Acme plans",
+          subtitle: "Host copy"
+        ),
+        layout: false
+      )
+
+      fragment = Nokogiri::HTML.fragment(html)
+      heading = fragment.at_css("[data-plans-heading]")
+      assert_equal "Acme plans", heading.at_css("h1").text
+      assert_equal "Host copy", heading.at_css("p").text
+      refute_includes html, "Pick a plan. You can switch later."
+      refute_includes html, "Monthly or yearly. You can switch later."
+    end
+
+    test "nil title still omits the heading and a blank subtitle stays omitted" do
+      product = RecordingStudioStripe::Product.find_by!(name: "Pro")
+      html = ApplicationController.render(
+        RecordingStudioStripe::PlansComponent.new(
+          products: [product],
+          monthly_href: "/plans",
+          yearly_href: "/plans?interval=year",
+          title: nil,
+          subtitle: ""
+        ),
+        layout: false
+      )
+
+      fragment = Nokogiri::HTML.fragment(html)
+      assert_nil fragment.at_css("[data-plans-heading]")
+      assert_equal 1, fragment.css("[data-fp-style='primary'].fp-pill-button-slots").size
+    end
+
     test "each plan group starts with a backdrop rule under a display title" do
       studio = RecordingStudioStripe::Product.find_by!(name: "Pro")
       inbox = RecordingStudioStripe::Product.find_by!(name: "Inbox")

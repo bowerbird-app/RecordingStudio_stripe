@@ -29,6 +29,7 @@ en:
       plans:
         title: Pricing
         subtitle: Monthly or yearly. You can switch later.
+        subtitle_single_interval: Pick a plan. You can switch later.
         empty_title: No prices yet
         empty_description: Staff add Products and Prices in admin. Come back when the shop is stocked.
         no_price_yet: "No %{interval} Price yet"
