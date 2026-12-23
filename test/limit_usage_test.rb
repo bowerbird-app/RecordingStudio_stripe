@@ -18,6 +18,41 @@ class LimitUsageTest < Minitest::Test
     RecordingStudioStripe.configuration.limit_usages.replace(@previous_usages)
   end
 
+  def test_card_text_inflects_the_label_for_one_and_many
+    RecordingStudioStripe.configuration.limits = {
+      "press_kits" => { "label" => "Press kits", "recordable_type" => "PressKit" }
+    }
+
+    definition = RecordingStudioStripe::Limits.fetch(:press_kits)
+
+    assert_equal "1 press kit", definition.card_text(1)
+    assert_equal "3 press kits", definition.card_text(3)
+  end
+
+  def test_card_text_leaves_plan_line_bytes_and_per_item_wording_alone
+    RecordingStudioStripe.configuration.limits = {
+      "press_kits" => {
+        "label" => "Press kits",
+        "recordable_type" => "PressKit",
+        "plan_line" => "%{quantity} press kits" # rubocop:disable Style/FormatStringToken
+      },
+      "storage_bytes" => {
+        "label" => "Storage",
+        "aggregation" => "quantity",
+        "unit" => "bytes"
+      },
+      "max_file_bytes" => {
+        "label" => "Max file size",
+        "aggregation" => "per_item",
+        "unit" => "bytes"
+      }
+    }
+
+    assert_equal "1 press kits", RecordingStudioStripe::Limits.fetch(:press_kits).card_text(1)
+    assert_equal "1 Byte storage", RecordingStudioStripe::Limits.fetch(:storage_bytes).card_text(1)
+    assert_equal "Up to 1 Byte", RecordingStudioStripe::Limits.fetch(:max_file_bytes).card_text(1)
+  end
+
   def test_omitted_aggregation_defaults_to_count
     RecordingStudioStripe.configuration.limits = {
       "press_kits" => { "label" => "Press kits", "recordable_type" => "PressKit" }

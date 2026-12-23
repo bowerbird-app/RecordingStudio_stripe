@@ -76,7 +76,11 @@ module RecordingStudioStripe
       if attrs["plan_line"].present?
         interpolate(attrs["plan_line"], quantity: qty, label: label)
       else
-        Copy.t("plans.features.quantity_with_label", quantity: qty, label: label.downcase)
+        Copy.t(
+          "plans.features.quantity_with_label",
+          quantity: qty,
+          label: PlanFeatures.counted_label(quantity, label)
+        )
       end
     end
 

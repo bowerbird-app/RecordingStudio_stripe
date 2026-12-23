@@ -113,7 +113,12 @@ module RecordingStudioStripe
         elsif per_item?
           Copy.t("plans.features.per_item", quantity: shown)
         else
-          Copy.t("plans.features.quantity_with_label", quantity: shown, label: label.downcase)
+          noun = if bytes?
+                   label.downcase
+                 else
+                   PlanFeatures.counted_label(quantity, label)
+                 end
+          Copy.t("plans.features.quantity_with_label", quantity: shown, label: noun)
         end
       end
 

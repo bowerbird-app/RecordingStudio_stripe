@@ -37,6 +37,12 @@ class PlanLimitsTest < ActionDispatch::IntegrationTest
     plus_lines = RecordingStudioStripe::PlanFeatures.for(inbox_plus, inbox_plus.monthly_price)
 
     assert_includes starter_lines.map(&:text), "3 press kits"
+
+    starter.assign_limits("press_kits" => 1)
+    starter.save!
+    one_kit = RecordingStudioStripe::PlanFeatures.for(starter.reload, starter.monthly_price)
+    assert_includes one_kit.map(&:text), "1 press kit"
+    refute_includes one_kit.map(&:text), "1 press kits"
     assert_includes starter_lines.map(&:text), "1m ai tokens"
     refute_includes starter_lines.map(&:text), "Generate an image"
     assert_includes RecordingStudioStripe::PlanFeatures.for(pro, pro.monthly_price).map(&:text), "Generate an image"

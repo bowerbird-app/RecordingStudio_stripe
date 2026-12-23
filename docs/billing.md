@@ -34,7 +34,7 @@ Included usage lives on the Product, with a reset period per meter (`week`, `mon
 
 ## Paid trials
 
-A plan Product can offer a trial. Set trial days and a one-time amount in cents on the Product. 0 cents is a free trial on the same path.
+A plan Product can offer a trial. On Admin Trial, turn on Offer a trial, then set trial days and a one-time amount in cents. The day and amount fields stay hidden while the switch is off. 0 cents is a free trial on the same path.
 
 ```ruby
 RecordingStudioStripe::AssignTrial.call(product: pro, days: 14, unit_amount: 100)
@@ -48,7 +48,7 @@ pro.trial.amount_label # "$1"
 
 Checkout for a group with no live plan starts the real plan Price. It sends Stripe `trial_period_days`, `payment_method_collection: always`, and the fee line item when a fee Price exists. Metadata `price_id` stays the plan Price so webhooks still project that Price. Status is `trialing`. When the window ends, Stripe invoices the plan Price.
 
-Empty trial days in Admin clears the trial and deactivates fee Prices. Stripe Prices cannot change `unit_amount`, so a new amount deactivates the old fee Price and creates another. Create and Update send `trial_days` and `trial_unit_amount` on Stripe Product metadata. `UpsertProduct` keeps those keys when a webhook omits them, the same way it keeps local `plan_card`.
+Turning Offer a trial off, or leaving trial days empty, clears the trial and deactivates fee Prices. Stripe Prices cannot change `unit_amount`, so a new amount deactivates the old fee Price and creates another. Create and Update send `trial_days` and `trial_unit_amount` on Stripe Product metadata. `UpsertProduct` keeps those keys when a webhook omits them, the same way it keeps local `plan_card`.
 
 A workspace that already has a live plan in that group still upgrades or downgrades. Dummy Pro is 14 days and 100 cents.
 
@@ -91,7 +91,7 @@ config.paywalls = {
 }
 ```
 
-Omit `plan_line` and the card uses the default (`3 press kits`, `1m ai tokens`, or the paywall label). `%{quantity}` is shortened the same way as billing (`1m`, `10k`). Icons are Flatpack / Heroicon names. Missing icon is a check.
+Omit `plan_line` and the card uses the default (`1 press kit`, `3 press kits`, `1m ai tokens`, or the paywall label). Quantity 1 uses the singular host label. Any other quantity uses the plural. Byte sizes, per-item ceilings, and a custom `plan_line` keep the wording you set. `%{quantity}` is shortened the same way as billing (`1m`, `10k`). Icons are Flatpack / Heroicon names. Missing icon is a check.
 
 Per-plan control lives on the Product as `plan_card` metadata. It stays local. Stripe metadata is strings only, so this hash is not sent to Stripe. Webhooks keep the local card when they upsert a Product. Plan edit shows the customer card next to those Display fields so staff can see line order, hidden lines, custom text, custom lines, title, and subtitle before they save.
 

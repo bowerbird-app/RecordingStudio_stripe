@@ -18,6 +18,11 @@ module RecordingStudioStripe
       "#{number / 1_000_000}m"
     end
 
+    def self.counted_label(quantity, label)
+      text = label.to_s.downcase
+      quantity.to_i == 1 ? text.singularize : text.pluralize
+    end
+
     def self.hide_options(subscription_type:)
       PlanCardOptions.hide_list(subscription_type: subscription_type)
     end

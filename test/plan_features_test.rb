@@ -151,6 +151,27 @@ class PlanFeaturesTest < Minitest::Test
     assert_includes lines.map(&:text), "1m AI tokens each period"
   end
 
+  def test_default_lines_use_the_singular_label_when_quantity_is_one
+    RecordingStudioStripe.configuration.limits = {
+      "press_kits" => {
+        "label" => "Press kits",
+        "recordable_type" => "PressKit",
+        "subscription_type" => "studio",
+        "icon" => "rectangle-stack"
+      }
+    }
+    one = ProductStub.new(
+      subscription_type: "studio",
+      limits: { "press_kits" => 1 },
+      paywalls: [],
+      card: {},
+      metadata: { "included_ai_tokens" => "1", "included_api_calls" => "10000" }
+    )
+    lines = RecordingStudioStripe::PlanFeatures.for(one, price)
+
+    assert_equal ["1 press kit", "1 ai token", "10k api calls"], lines.map(&:text)
+  end
+
   def test_quantity_label_shortens
     assert_equal "3", RecordingStudioStripe::PlanFeatures.quantity_label(3)
     assert_equal "10k", RecordingStudioStripe::PlanFeatures.quantity_label(10_000)
