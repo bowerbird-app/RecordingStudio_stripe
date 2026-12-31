@@ -24,7 +24,7 @@ class CreditRatesAdminTest < ActionDispatch::IntegrationTest
   end
 
   test "staff with admin access see cents per credit and the cheapest price" do
-    get "/admin"
+    get "/admin/sections/stripe"
 
     assert_response :success
     assert_includes response.body, "Cents per credit"

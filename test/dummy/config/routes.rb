@@ -9,7 +9,7 @@ Rails.application.routes.draw do
   mount RecordingStudioInternationalization::Engine, at: "/recording_studio_internationalization"
   mount RecordingStudioAccessible::Engine, at: "/admin/access"
   draw_recording_studio_stripe
-  recording_studio_admin_for :admin, at: "/admin", root_section: :stripe
+  recording_studio_admin_for :admin, at: "/admin"
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

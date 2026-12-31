@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-31
+
+### Changed
+- Development and dummy git pins move to the current Recording Studio and FlatPack tags. Runtime gemspec floors stay the same: `recording_studio` `>= 7.0, < 8.0`, Accessible `>= 0.43.1, < 1.0`, and `flat_pack` `>= 0.2.1`. Hosts that copy this repo's pins should move with them.
+- Root and dummy: Recording Studio `v7.8.0` (`~> 7.8`) to `v7.17.0` (`~> 7.17`); Accessible `v0.56.0` (`~> 0.56`) to `v0.71.0` (`~> 0.71`); Metrics `v0.10.0` (`~> 0.10`) to `v0.12.0` (`~> 0.12`); Trashable `v1.2.3` (`~> 1.2`) to `v1.3.4` (`~> 1.3`); FlatPack `v0.2.1` (`~> 0.2`) to `v0.5.42` (`~> 0.5`).
+- Dummy also: Admin `v2.19.1` (`~> 2.19`) to `v2.34.1` (`~> 2.34`); Logs `v0.8.2` (`~> 0.8`) to `v0.9.0` (`~> 0.9`); Cache `v0.8.0` (`~> 0.8`) to `v0.11.0` (`~> 0.11`); Root Switchable `v0.16.1` (`~> 0.16`) to `v0.22.1` (`~> 0.22`); Internationalization `v0.3.1` (unconstrained) to `v0.4.0` (`~> 0.4`). Admin `v2.34.1` requires Orderable, so the dummy now pins Orderable `v0.12.4` (`~> 0.12`). Dummy Admin home follows Admin `2.33`: Orderable and Trashable columns, `AdminHomeWidget`, and Stripe Admin screens at `/admin/sections/stripe`.
+- `view_component` stays `4.19.0`.
+- Security: lockfile-only dependency updates (root: action_text-trix 2.1.19→2.1.21, bcrypt 3.1.21→3.1.22, crass 1.0.8→1.0.10, devise 5.0.1→5.0.4, nokogiri 1.19.7→1.20.0, puma 7.2.2→8.2.1, rdoc 8.1.0→8.2.0, simplecov 0.22.0→1.3.3; dummy: bootsnap 1.19.0→1.27.1, kamal 2.9.0→2.13.0, nokogiri 1.19.7→1.20.0, rdoc 8.1.0→8.2.0).
+
+### Upgrade notes
+- Bump to **0.40.0**. No Stripe migration. Gemspec floors are unchanged.
+- Development and dummy now load the pins listed above.
+- Dummy hosts on Admin `2.33` or newer open the Stripe section at `/admin/sections/stripe`. `GET /admin` is the Admin widget home. Drop `root_section:` from `recording_studio_admin_for`.
+- Compare [v0.39.6...v0.40.0](https://github.com/bowerbird-app/RecordingStudio_stripe/compare/v0.39.6...v0.40.0)
+
 ## [0.39.6] - 2026-12-23
 
 ### Added

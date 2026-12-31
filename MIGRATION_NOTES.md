@@ -4,13 +4,17 @@
 
 - Ruby 3.3 or newer
 - Rails 8.1 or newer
-- Recording Studio `>= 7.0, < 8.0` (gemspec). Development and dummy pin GitHub tag `v7.8.0` (`~> 7.8`)
-- Accessible `>= 0.43.1, < 1.0` (GitHub tag `v0.56.0`, `~> 0.56`)
-- Metrics GitHub tag `v0.10.0` (`~> 0.10`, `require: false`)
-- Trashable GitHub tag `v1.2.3` (`~> 1.2`, `require: false`)
+- Recording Studio `>= 7.0, < 8.0` (gemspec). Development and dummy pin GitHub tag `v7.17.0` (`~> 7.17`)
+- Accessible `>= 0.43.1, < 1.0` (GitHub tag `v0.71.0`, `~> 0.71`)
+- Metrics GitHub tag `v0.12.0` (`~> 0.12`, `require: false`)
+- Trashable GitHub tag `v1.3.4` (`~> 1.3`, `require: false`)
 - `view_component` `>= 4.14, < 5` (this repo locks `4.19.0`)
-- FlatPack `>= 0.2.1` (admin product icon picker). This repo pins GitHub tag `v0.2.1` (`~> 0.2`). UsageMeter `limit: 0` and Button form submit still need `0.1.360` or newer, which `0.2.1` includes
-- Dummy also pins Admin `v2.19.1` (`~> 2.19`), Logs `v0.8.2` (`~> 0.8`), Cache `v0.8.0` (`~> 0.8`), Internationalization `v0.3.1`, and Root Switchable `v0.16.1` (`~> 0.16`)
+- FlatPack `>= 0.2.1` (admin product icon picker). This repo pins GitHub tag `v0.5.42` (`~> 0.5`). UsageMeter `limit: 0` and Button form submit still need `0.1.360` or newer, which `0.5.42` includes
+- Dummy also pins Admin `v2.34.1` (`~> 2.34`), Logs `v0.9.0` (`~> 0.9`), Cache `v0.11.0` (`~> 0.11`), Internationalization `v0.4.0` (`~> 0.4`), Root Switchable `v0.22.1` (`~> 0.22`), and Orderable `v0.12.4` (`~> 0.12`, required by Admin)
+
+## 0.40.0
+
+`0.40.0` does not add a Stripe migration. Gemspec floors stay the same. Development and dummy git pins move to Recording Studio `v7.17.0`, Accessible `v0.71.0`, Metrics `v0.12.0`, Trashable `v1.3.4`, and FlatPack `v0.5.42`. The dummy also pins Admin `v2.34.1`, Logs `v0.9.0`, Cache `v0.11.0`, Root Switchable `v0.22.1`, Internationalization `v0.4.0`, and Orderable `v0.12.4` (required by Admin). Dummy Admin home follows Admin `2.33`: Orderable and Trashable columns, `AdminHomeWidget`, and Stripe Admin screens at `/admin/sections/stripe`. Drop `root_section:` from `recording_studio_admin_for`. `view_component` stays `4.19.0`.
 
 ## 0.39.6
 
