@@ -25,6 +25,7 @@ class RecordingStudioDeclarationsTest < ActiveSupport::TestCase
     assert_equal %w[Workspace Folder], RecordingStudio.allowed_parent_types_for("Folder")
     assert_equal %w[Workspace Folder], RecordingStudio.allowed_parent_types_for(Page)
     assert_equal %w[Workspace Folder], RecordingStudio.allowed_parent_types_for("PressKit")
+    assert_equal %w[AdminRoot], RecordingStudio.allowed_parent_types_for("AdminHomeWidget")
   end
 
   test "root recordable creates a root recording" do

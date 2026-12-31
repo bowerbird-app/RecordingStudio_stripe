@@ -21,7 +21,7 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
   end
 
   test "admin stripe section lists Products and past due" do
-    get "/admin"
+    get "/admin/sections/stripe"
 
     assert_response :success
     assert_includes response.body, "Stripe"
@@ -298,7 +298,7 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
       RecordingStudioStripe::AdminSupport.default_site_admin_recording_for(context)
     end
 
-    get "/admin"
+    get "/admin/sections/stripe"
 
     assert_response :success
     assert_includes response.body, "Stripe"
@@ -325,7 +325,7 @@ class AdminStripeTest < ActionDispatch::IntegrationTest
     previous = RecordingStudioStripe.configuration.site_admin_recording
     RecordingStudioStripe.configuration.site_admin_recording = nil
 
-    get "/admin"
+    get "/admin/sections/stripe"
 
     assert_response :success
     assert_includes response.body, "Stripe"

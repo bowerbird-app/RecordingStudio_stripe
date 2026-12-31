@@ -151,6 +151,8 @@ class RootSwitchDropdownTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_response :success
+    get "/admin/sections/stripe"
+    assert_response :success
     assert_includes response.body, "Stripe"
     assert_includes response.body, "Products"
   end
